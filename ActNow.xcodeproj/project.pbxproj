@@ -8,6 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		923993882F5EAA5100CCFC41 /* .gitignore in Resources */ = {isa = PBXBuildFile; fileRef = 923993872F5EAA5100CCFC41 /* .gitignore */; };
+		923993932F5EB9D500CCFC41 /* RxCocoa in Frameworks */ = {isa = PBXBuildFile; productRef = 923993922F5EB9D500CCFC41 /* RxCocoa */; };
+		923993952F5EB9D500CCFC41 /* RxSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 923993942F5EB9D500CCFC41 /* RxSwift */; };
+		923993982F5EB9E800CCFC41 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 923993972F5EB9E800CCFC41 /* Alamofire */; };
+		9239939B2F5EBA0800CCFC41 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 9239939A2F5EBA0800CCFC41 /* Kingfisher */; };
+		9239939E2F5EBA3300CCFC41 /* SocketIO in Frameworks */ = {isa = PBXBuildFile; productRef = 9239939D2F5EBA3300CCFC41 /* SocketIO */; };
+		923993A12F5EBA8A00CCFC41 /* KakaoSDKAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 923993A02F5EBA8A00CCFC41 /* KakaoSDKAuth */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,6 +34,12 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9239939B2F5EBA0800CCFC41 /* Kingfisher in Frameworks */,
+				923993982F5EB9E800CCFC41 /* Alamofire in Frameworks */,
+				923993952F5EB9D500CCFC41 /* RxSwift in Frameworks */,
+				9239939E2F5EBA3300CCFC41 /* SocketIO in Frameworks */,
+				923993932F5EB9D500CCFC41 /* RxCocoa in Frameworks */,
+				923993A12F5EBA8A00CCFC41 /* KakaoSDKAuth in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -71,6 +83,12 @@
 			);
 			name = ActNow;
 			packageProductDependencies = (
+				923993922F5EB9D500CCFC41 /* RxCocoa */,
+				923993942F5EB9D500CCFC41 /* RxSwift */,
+				923993972F5EB9E800CCFC41 /* Alamofire */,
+				9239939A2F5EBA0800CCFC41 /* Kingfisher */,
+				9239939D2F5EBA3300CCFC41 /* SocketIO */,
+				923993A02F5EBA8A00CCFC41 /* KakaoSDKAuth */,
 			);
 			productName = ActNow;
 			productReference = 923992C02F5EAA0A00CCFC41 /* ActNow.app */;
@@ -100,6 +118,13 @@
 			);
 			mainGroup = 923992B72F5EAA0A00CCFC41;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				923993912F5EB9D500CCFC41 /* XCRemoteSwiftPackageReference "RxSwift" */,
+				923993962F5EB9E800CCFC41 /* XCRemoteSwiftPackageReference "Alamofire" */,
+				923993992F5EBA0800CCFC41 /* XCRemoteSwiftPackageReference "Kingfisher" */,
+				9239939C2F5EBA3300CCFC41 /* XCRemoteSwiftPackageReference "socket" */,
+				9239939F2F5EBA8A00CCFC41 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 923992C12F5EAA0A00CCFC41 /* Products */;
 			projectDirPath = "";
@@ -345,6 +370,82 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		923993912F5EB9D500CCFC41 /* XCRemoteSwiftPackageReference "RxSwift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ReactiveX/RxSwift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 6.10.2;
+			};
+		};
+		923993962F5EB9E800CCFC41 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.11.1;
+			};
+		};
+		923993992F5EBA0800CCFC41 /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.8.0;
+			};
+		};
+		9239939C2F5EBA3300CCFC41 /* XCRemoteSwiftPackageReference "socket" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/socketio/socket.io-client-swift";
+			requirement = {
+				branch = master;
+				kind = branch;
+			};
+		};
+		9239939F2F5EBA8A00CCFC41 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/kakao/kakao-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.27.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		923993922F5EB9D500CCFC41 /* RxCocoa */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 923993912F5EB9D500CCFC41 /* XCRemoteSwiftPackageReference "RxSwift" */;
+			productName = RxCocoa;
+		};
+		923993942F5EB9D500CCFC41 /* RxSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 923993912F5EB9D500CCFC41 /* XCRemoteSwiftPackageReference "RxSwift" */;
+			productName = RxSwift;
+		};
+		923993972F5EB9E800CCFC41 /* Alamofire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 923993962F5EB9E800CCFC41 /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = Alamofire;
+		};
+		9239939A2F5EBA0800CCFC41 /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 923993992F5EBA0800CCFC41 /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
+		};
+		9239939D2F5EBA3300CCFC41 /* SocketIO */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9239939C2F5EBA3300CCFC41 /* XCRemoteSwiftPackageReference "socket" */;
+			productName = SocketIO;
+		};
+		923993A02F5EBA8A00CCFC41 /* KakaoSDKAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9239939F2F5EBA8A00CCFC41 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */;
+			productName = KakaoSDKAuth;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 923992B82F5EAA0A00CCFC41 /* Project object */;
 }
