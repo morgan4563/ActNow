@@ -9,9 +9,20 @@ import SwiftUI
 
 @main
 struct ActNowApp: App {
+
+    @State private var appCoordinator = AppCoordinator()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            Group {
+                if appCoordinator.isLoggedIn {
+                    // TODO: MainTabView()
+                    Text("메인 탭")
+                } else {
+                    AuthCoordinatorView(appCoordinator: appCoordinator)
+                }
+            }
+            .environment(appCoordinator)
         }
     }
 }

@@ -72,6 +72,10 @@ enum NetworkError: Error, LocalizedError {
     // MARK: - 상태 코드 → NetworkError 변환
 
     static func from(statusCode: Int, message: String? = nil) -> NetworkError {
+        // 서버에서 직접 내려준 메시지가 있으면 우선 사용
+        if let message, !message.isEmpty {
+            return .unknown(statusCode: statusCode, message: message)
+        }
         switch statusCode {
         case 400: return .invalidInput
         case 401: return .invalidAccessToken

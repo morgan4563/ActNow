@@ -9,6 +9,12 @@ import Foundation
 import Alamofire
 import RxSwift
 
+// MARK: - 서버 공통 에러 응답 DTO
+
+private struct ServerErrorDTO: Decodable {
+    let message: String
+}
+
 /// Alamofire 기반 네트워크 클라이언트
 /// - AuthInterceptor가 적용된 Session 사용
 /// - 모든 요청을 RxSwift Single<T>로 반환
@@ -47,7 +53,10 @@ final class APIClient {
                         }
                     case .failure:
                         if let statusCode = response.response?.statusCode {
-                            single(.failure(NetworkError.from(statusCode: statusCode)))
+                            let serverMessage = response.data.flatMap {
+                                try? JSONDecoder().decode(ServerErrorDTO.self, from: $0)
+                            }?.message
+                            single(.failure(NetworkError.from(statusCode: statusCode, message: serverMessage)))
                         } else {
                             single(.failure(NetworkError.invalidRequest))
                         }
@@ -89,7 +98,10 @@ final class APIClient {
                     }
                 case .failure:
                     if let statusCode = response.response?.statusCode {
-                        single(.failure(NetworkError.from(statusCode: statusCode)))
+                        let serverMessage = response.data.flatMap {
+                            try? JSONDecoder().decode(ServerErrorDTO.self, from: $0)
+                        }?.message
+                        single(.failure(NetworkError.from(statusCode: statusCode, message: serverMessage)))
                     } else {
                         single(.failure(NetworkError.invalidRequest))
                     }
@@ -113,13 +125,16 @@ final class APIClient {
 
             let dataRequest = self.session.request(router)
                 .validate(statusCode: 200..<300)
-                .response { response in
+                .responseData { response in
                     switch response.result {
                     case .success:
                         single(.success(()))
                     case .failure:
                         if let statusCode = response.response?.statusCode {
-                            single(.failure(NetworkError.from(statusCode: statusCode)))
+                            let serverMessage = response.data.flatMap {
+                                try? JSONDecoder().decode(ServerErrorDTO.self, from: $0)
+                            }?.message
+                            single(.failure(NetworkError.from(statusCode: statusCode, message: serverMessage)))
                         } else {
                             single(.failure(NetworkError.invalidRequest))
                         }
