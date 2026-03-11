@@ -66,5 +66,9 @@ xcuserdata/
 # Secret
 ActNow/Secret/
 
+# Firebase
+ActNow/GoogleService-Info.plist
+
 # Claude
 CLAUDE.md
+.claude/
