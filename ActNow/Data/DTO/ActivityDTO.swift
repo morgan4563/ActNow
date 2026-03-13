@@ -82,7 +82,7 @@ struct UserInfoResponseDTO: Decodable {
         UserSummary(
             id: user_id,
             nick: nick,
-            profileImage: profileImage,
+            profileImage: profileImage?.absoluteImageURL,
             introduction: introduction
         )
     }
@@ -110,7 +110,7 @@ struct ActivitySummaryResponseDTO: Decodable {
             title: title,
             country: country,
             category: category,
-            thumbnails: thumbnails,
+            thumbnails: thumbnails.map { $0.absoluteImageURL },
             geolocation: geolocation.toDomain(),
             price: price.toDomain(),
             tags: tags,
@@ -172,7 +172,7 @@ struct ActivityDetailResponseDTO: Decodable {
             title: title,
             country: country,
             category: category,
-            thumbnails: thumbnails,
+            thumbnails: thumbnails.map { $0.absoluteImageURL },
             geolocation: geolocation.toDomain(),
             startDate: start_date,
             endDate: end_date,
@@ -226,7 +226,7 @@ struct UserReviewResponseDTO: Decodable {
             content: content,
             rating: rating,
             activity: activity.toDomain(),
-            reviewImageUrls: review_image_urls,
+            reviewImageUrls: review_image_urls.map { $0.absoluteImageURL },
             reservationItemName: reservation_item_name,
             reservationItemTime: reservation_item_time,
             creator: creator.toDomain(),

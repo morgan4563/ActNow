@@ -21,6 +21,27 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Pretendard-Thin.otf</string>
+		<string>Pretendard-SemiBold.otf</string>
+		<string>Pretendard-Regular.otf</string>
+		<string>Pretendard-Medium.otf</string>
+		<string>Pretendard-Light.otf</string>
+		<string>Pretendard-ExtraLight.otf</string>
+		<string>Pretendard-ExtraBold.otf</string>
+		<string>Pretendard-Bold.otf</string>
+		<string>Pretendard-Black.otf</string>
+		<string>Paperlogy-1Thin.ttf</string>
+		<string>Paperlogy-2ExtraLight.ttf</string>
+		<string>Paperlogy-3Light.ttf</string>
+		<string>Paperlogy-4Regular.ttf</string>
+		<string>Paperlogy-5Medium.ttf</string>
+		<string>Paperlogy-6SemiBold.ttf</string>
+		<string>Paperlogy-7Bold.ttf</string>
+		<string>Paperlogy-8ExtraBold.ttf</string>
+		<string>Paperlogy-9Black.ttf</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

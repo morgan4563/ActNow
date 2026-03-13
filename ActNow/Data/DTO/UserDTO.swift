@@ -70,7 +70,7 @@ struct LoginResponseDTO: Decodable {
             userId: user_id,
             email: email,
             nick: nick,
-            profileImage: profileImage,
+            profileImage: profileImage?.absoluteImageURL,
             token: AuthToken(
                 accessToken: accessToken,
                 refreshToken: refreshToken
@@ -114,7 +114,7 @@ struct MyProfileResponseDTO: Decodable {
             id: user_id,
             email: email,
             nick: nick,
-            profileImage: profileImage,
+            profileImage: profileImage?.absoluteImageURL,
             phoneNum: phoneNum,
             introduction: introduction
         )
@@ -148,7 +148,7 @@ struct UserSummaryDTO: Decodable {
         UserSummary(
             id: user_id,
             nick: nick,
-            profileImage: profileImage,
+            profileImage: profileImage?.absoluteImageURL,
             introduction: introduction
         )
     }

@@ -16,8 +16,7 @@ struct ActNowApp: App {
         WindowGroup {
             Group {
                 if appCoordinator.isLoggedIn {
-                    // TODO: MainTabView()
-                    Text("메인 탭")
+                    MainTabView()
                 } else {
                     AuthCoordinatorView(appCoordinator: appCoordinator)
                 }

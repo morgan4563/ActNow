@@ -54,12 +54,21 @@ final class AuthInterceptor: RequestInterceptor {
         dueTo error: Error,
         completion: @escaping (RetryResult) -> Void
     ) {
-        guard let response = request.task?.response as? HTTPURLResponse else {
+        // request.task?.response 가 nil 인 경우도 대비해 AFError 에서 직접 추출
+        let statusCode: Int
+        if let code = (request.task?.response as? HTTPURLResponse)?.statusCode {
+            statusCode = code
+        } else if let afError = error.asAFError,
+                  case .responseValidationFailed(let reason) = afError,
+                  case .unacceptableStatusCode(let code) = reason {
+            statusCode = code
+        } else {
+            print("⚠️ [AuthInterceptor] retry — status code 추출 실패, doNotRetry")
             completion(.doNotRetry)
             return
         }
 
-        let statusCode = response.statusCode
+        print("🔵 [AuthInterceptor] retry 진입 — statusCode: \(statusCode)")
 
         switch statusCode {
         case APIConstants.StatusCode.expiredAccessToken:
@@ -131,6 +140,8 @@ final class AuthInterceptor: RequestInterceptor {
             forHTTPHeaderField: APIConstants.Header.refreshToken
         )
 
+        print("🟡 [AuthInterceptor] performTokenRefresh 시작")
+
         refreshSession.request(request)
             .validate(statusCode: 200..<300)
             .responseData { response in
@@ -143,19 +154,27 @@ final class AuthInterceptor: RequestInterceptor {
                         )
                         TokenStorage.shared.accessToken = dto.accessToken
                         TokenStorage.shared.refreshToken = dto.refreshToken
+                        print("🟢 [AuthInterceptor] 토큰 갱신 성공")
                         completion(true)
                     } catch {
+                        print("🔴 [AuthInterceptor] 토큰 디코딩 실패: \(error)")
                         completion(false)
                     }
 
-                case .failure:
-                    if let statusCode = response.response?.statusCode,
-                       statusCode == APIConstants.StatusCode.expiredRefreshToken {
+                case .failure(let afError):
+                    let code = response.response?.statusCode ?? -1
+                    print("🔴 [AuthInterceptor] 토큰 갱신 실패 — statusCode: \(code), error: \(afError)")
+                    // 418: Refresh Token 만료, 401: 유효하지 않은 토큰 → 재로그인
+                    let needsRelogin = (code == APIConstants.StatusCode.expiredRefreshToken ||
+                                        code == APIConstants.StatusCode.unauthorized)
+                    if needsRelogin {
                         TokenStorage.shared.clearAll()
-                        NotificationCenter.default.post(
-                            name: .refreshTokenExpired,
-                            object: nil
-                        )
+                        DispatchQueue.main.async {
+                            NotificationCenter.default.post(
+                                name: .refreshTokenExpired,
+                                object: nil
+                            )
+                        }
                     }
                     completion(false)
                 }
