@@ -20,6 +20,27 @@ extension Color {
     static let rosyPunch    = Color(hex: "F66490")
 }
 
+// MARK: - GrayScale
+
+extension Color {
+    /// #FFFFFF  rgb(255,255,255)
+    static let gray0   = Color(hex: "FFFFFF")
+    /// #F9F9F9  rgb(249,249,249)
+    static let gray15  = Color(hex: "F9F9F9")
+    /// #EAEAEA  rgb(234,234,234)
+    static let gray30  = Color(hex: "EAEAEA")
+    /// #D8D6D7  rgb(216,214,215)
+    static let gray45  = Color(hex: "D8D6D7")
+    /// #ABABAE  rgb(171,171,174)
+    static let gray60  = Color(hex: "ABABAE")
+    /// #6A6A6E  rgb(106,106,110)
+    static let gray75  = Color(hex: "6A6A6E")
+    /// #434347  rgb(67,67,71)
+    static let gray90  = Color(hex: "434347")
+    /// #0B0B0B  rgb(11,11,11)
+    static let gray100 = Color(hex: "0B0B0B")
+}
+
 // MARK: - Hex 초기화
 
 extension Color {

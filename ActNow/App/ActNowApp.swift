@@ -14,14 +14,12 @@ struct ActNowApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Group {
-                if appCoordinator.isLoggedIn {
-                    MainTabView()
-                } else {
-                    AuthCoordinatorView(appCoordinator: appCoordinator)
-                }
+            if appCoordinator.isLoggedIn {
+                MainCoordinatorView()
+                    .environment(appCoordinator)
+            } else {
+                AuthCoordinatorView(onLoginSuccess: { appCoordinator.didLogin() })
             }
-            .environment(appCoordinator)
         }
     }
 }

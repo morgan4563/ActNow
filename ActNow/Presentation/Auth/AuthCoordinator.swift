@@ -24,12 +24,10 @@ final class AuthCoordinator {
     /// Coordinator가 ViewModel을 소유 — body 재렌더링 시 재생성 방지
     let loginViewModel: LoginViewModel
 
-    init(appCoordinator: AppCoordinator) {
+    init(onLoginSuccess: @escaping () -> Void) {
         loginViewModel = LoginViewModel(
             userRepository: DefaultUserRepository(),
-            onLoginSuccess: { [weak appCoordinator] in
-                appCoordinator?.didLogin()
-            }
+            onLoginSuccess: onLoginSuccess
         )
     }
 
@@ -49,8 +47,8 @@ struct AuthCoordinatorView: View {
 
     @State private var coordinator: AuthCoordinator
 
-    init(appCoordinator: AppCoordinator) {
-        _coordinator = State(initialValue: AuthCoordinator(appCoordinator: appCoordinator))
+    init(onLoginSuccess: @escaping () -> Void) {
+        _coordinator = State(initialValue: AuthCoordinator(onLoginSuccess: onLoginSuccess))
     }
 
     var body: some View {

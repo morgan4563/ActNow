@@ -72,6 +72,12 @@ final class AuthInterceptor: RequestInterceptor {
 
         switch statusCode {
         case APIConstants.StatusCode.expiredAccessToken:
+            // clearAll() 이후 재진입 방지 — 이미 토큰이 삭제된 상태면 즉시 중단
+            guard TokenStorage.shared.refreshToken != nil else {
+                print("⚠️ [AuthInterceptor] 리프레시 토큰 없음 — 재시도 중단 (이미 로그아웃 처리됨)")
+                completion(.doNotRetry)
+                return
+            }
             // 419: Access Token 만료 → 갱신 시도
             lock.lock()
             pendingRequests.append(completion)
@@ -105,6 +111,7 @@ final class AuthInterceptor: RequestInterceptor {
 
         case APIConstants.StatusCode.expiredRefreshToken:
             // 418: Refresh Token 만료 → 로그아웃
+            print("🔴 [AuthInterceptor] 리프레시 토큰 만료(418) — 토큰 삭제 후 로그인 화면으로 이동")
             TokenStorage.shared.clearAll()
             NotificationCenter.default.post(
                 name: .refreshTokenExpired,
@@ -168,6 +175,7 @@ final class AuthInterceptor: RequestInterceptor {
                     let needsRelogin = (code == APIConstants.StatusCode.expiredRefreshToken ||
                                         code == APIConstants.StatusCode.unauthorized)
                     if needsRelogin {
+                        print("🔴 [AuthInterceptor] 리프레시 토큰 만료(statusCode: \(code)) — 토큰 삭제 후 로그인 화면으로 이동")
                         TokenStorage.shared.clearAll()
                         DispatchQueue.main.async {
                             NotificationCenter.default.post(

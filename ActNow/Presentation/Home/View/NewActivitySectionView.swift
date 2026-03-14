@@ -49,7 +49,10 @@ private extension NewActivitySectionView {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 16) {
                 ForEach(activities) { activity in
-                    ActivityCardView(activity: activity)
+                    NavigationLink(value: HomeDestination.activityDetail(activity.id)) {
+                        ActivityCardView(activity: activity)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, 20)

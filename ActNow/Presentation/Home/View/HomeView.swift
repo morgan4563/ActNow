@@ -26,13 +26,13 @@ struct HomeView: View {
                 // MARK: - 국가 필터
                 CountryFilterView(
                     selectedCountry: viewModel.selectedCountry,
-                    onSelect: { viewModel.input.countrySelected.accept($0) }
+                    onSelect: { viewModel.selectCountry($0) }
                 )
 
                 // MARK: - 카테고리 필터
                 CategoryFilterView(
                     selectedCategory: viewModel.selectedCategory,
-                    onSelect: { viewModel.input.categorySelected.accept($0) }
+                    onSelect: { viewModel.selectCategory($0) }
                 )
                 .padding(.top, 4)
 
@@ -49,7 +49,7 @@ struct HomeView: View {
                 PostListSectionView(
                     posts: viewModel.posts,
                     distanceKM: viewModel.distanceKM,
-                    onDistanceChange: { viewModel.input.distanceChanged.accept($0) }
+                    onDistanceChange: { viewModel.changeDistance($0) }
                 )
                 .padding(.bottom, 32)
             }
@@ -57,7 +57,7 @@ struct HomeView: View {
         .scrollIndicators(.hidden)
         .navigationBarHidden(true)
         .onAppear {
-            viewModel.input.viewOnAppear.accept(())
+            viewModel.onAppear()
         }
     }
 }

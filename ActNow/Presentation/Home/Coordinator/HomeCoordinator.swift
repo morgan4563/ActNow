@@ -11,7 +11,7 @@ import Observation
 // MARK: - Destination
 
 enum HomeDestination: Hashable {
-    // TODO: - 액티비티 상세, 포스트 상세 등 추가
+    case activityDetail(String) // activityId
 }
 
 // MARK: - Coordinator
@@ -23,6 +23,16 @@ final class HomeCoordinator {
 
     /// Coordinator가 ViewModel을 소유 — body 재렌더링 시 재생성 방지
     let homeViewModel = HomeViewModel()
+
+    /// activityId별 ViewModel 캐시 — push/pop 시 재생성 방지
+    private var activityDetailCache: [String: ActivityDetailViewModel] = [:]
+
+    func activityDetailViewModel(for activityId: String) -> ActivityDetailViewModel {
+        if let cached = activityDetailCache[activityId] { return cached }
+        let vm = ActivityDetailViewModel(activityId: activityId)
+        activityDetailCache[activityId] = vm
+        return vm
+    }
 
     func pop() {
         guard !path.isEmpty else { return }
@@ -39,7 +49,12 @@ struct HomeCoordinatorView: View {
     var body: some View {
         NavigationStack(path: $coordinator.path) {
             HomeView(viewModel: coordinator.homeViewModel)
-            // TODO: - .navigationDestination(for: HomeDestination.self) case 추가 후 연결
+                .navigationDestination(for: HomeDestination.self) { destination in
+                    switch destination {
+                    case .activityDetail(let activityId):
+                        ActivityDetailView(viewModel: coordinator.activityDetailViewModel(for: activityId))
+                    }
+                }
         }
         .environment(coordinator)
     }

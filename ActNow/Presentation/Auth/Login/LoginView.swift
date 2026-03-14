@@ -86,13 +86,10 @@ private extension LoginView {
                 .foregroundStyle(Color.deepSeafoam)
                 .frame(width: 20)
 
-            TextField("이메일", text: Binding(
-                get: { viewModel.input.email.value },
-                set: { viewModel.input.email.accept($0) }
-            ))
-            .keyboardType(.emailAddress)
-            .autocorrectionDisabled()
-            .textInputAutocapitalization(.never)
+            TextField("이메일", text: $viewModel.email)
+                .keyboardType(.emailAddress)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
         }
         .padding(.horizontal, 16)
         .frame(height: 52)
@@ -114,15 +111,9 @@ private extension LoginView {
 
             Group {
                 if viewModel.isPasswordVisible {
-                    TextField("비밀번호", text: Binding(
-                        get: { viewModel.input.password.value },
-                        set: { viewModel.input.password.accept($0) }
-                    ))
+                    TextField("비밀번호", text: $viewModel.password)
                 } else {
-                    SecureField("비밀번호", text: Binding(
-                        get: { viewModel.input.password.value },
-                        set: { viewModel.input.password.accept($0) }
-                    ))
+                    SecureField("비밀번호", text: $viewModel.password)
                 }
             }
             .autocorrectionDisabled()
@@ -148,7 +139,7 @@ private extension LoginView {
     }
 
     var loginButton: some View {
-        Button(action: { viewModel.input.loginTap.accept(()) }) {
+        Button(action: { viewModel.login() }) {
             ZStack {
                 if viewModel.isLoading {
                     ProgressView()

@@ -48,15 +48,6 @@ enum ActivityCategory: String, CaseIterable, Identifiable {
 @Observable
 final class HomeViewModel {
 
-    // MARK: - Input
-
-    struct Input {
-        let viewOnAppear:     PublishRelay<Void>
-        let countrySelected:  PublishRelay<Country>
-        let categorySelected: PublishRelay<ActivityCategory>
-        let distanceChanged:  PublishRelay<Double>
-    }
-
     // MARK: - UI State
 
     private(set) var selectedCountry:  Country           = .korea
@@ -65,16 +56,10 @@ final class HomeViewModel {
     private(set) var posts:            [PostSummary]     = []
     private(set) var distanceKM:       Double            = 3.0
 
-    // MARK: - Input 인스턴스
+    // MARK: - Private
 
-    let input = Input(
-        viewOnAppear:     PublishRelay(),
-        countrySelected:  PublishRelay(),
-        categorySelected: PublishRelay(),
-        distanceChanged:  PublishRelay()
-    )
-
-    // MARK: - Dependencies
+    private let activityFetchTrigger = PublishSubject<Void>()
+    private let postFetchTrigger     = PublishSubject<Void>()
 
     private let fetchNewActivityListUseCase: FetchNewActivityListUseCase
     private let fetchPostListUseCase: FetchPostListUseCase
@@ -91,81 +76,74 @@ final class HomeViewModel {
         bind()
     }
 
+    // MARK: - Intent
+
+    func onAppear() {
+        activityFetchTrigger.onNext(())
+        postFetchTrigger.onNext(())
+    }
+
+    func selectCountry(_ country: Country) {
+        selectedCountry = country
+        activityFetchTrigger.onNext(())
+        postFetchTrigger.onNext(())
+    }
+
+    func selectCategory(_ category: ActivityCategory) {
+        selectedCategory = selectedCategory == category ? nil : category
+        activityFetchTrigger.onNext(())
+        postFetchTrigger.onNext(())
+    }
+
+    func changeDistance(_ km: Double) {
+        distanceKM = km
+        postFetchTrigger.onNext(())
+    }
+
     // MARK: - Bind
 
     private func bind() {
 
-        // ── 1. 상태 업데이트 (fetch보다 먼저 구독하여 순서 보장) ──────────────
-
-        input.countrySelected
+        // ── 1. NEW 액티비티 fetch ────────────────────────────────────────────
+        activityFetchTrigger
+            .flatMapLatest { [weak self] _ -> Observable<[ActivitySummary]> in
+                guard let self else { return .empty() }
+                return self.fetchNewActivityListUseCase
+                    .execute(
+                        country: self.selectedCountry.rawValue,
+                        category: self.selectedCategory?.rawValue
+                    )
+                    .asObservable()
+                    .catch { error in
+                        print("🔴 [HomeVM] fetchNewActivities error:", error)
+                        return .empty()
+                    }
+            }
             .observe(on: MainScheduler.instance)
-            .subscribe(onNext: { [weak self] in self?.selectedCountry = $0 })
+            .subscribe(onNext: { [weak self] in self?.newActivities = $0 })
             .disposed(by: disposeBag)
 
-        input.categorySelected
+        // ── 2. 포스트 fetch ──────────────────────────────────────────────────
+        postFetchTrigger
+            .flatMapLatest { [weak self] _ -> Observable<PostSummaryPaginationList> in
+                guard let self else { return .empty() }
+                let distanceMeters = Int(self.distanceKM * 1000)
+                return self.fetchPostListUseCase
+                    .execute(
+                        country: self.selectedCountry.rawValue,
+                        category: self.selectedCategory?.rawValue,
+                        maxDistanceMeters: distanceMeters,
+                        limit: 10,
+                        next: nil
+                    )
+                    .asObservable()
+                    .catch { error in
+                        print("🔴 [HomeVM] fetchPosts error:", error)
+                        return .empty()
+                    }
+            }
             .observe(on: MainScheduler.instance)
-            .subscribe(onNext: { [weak self] category in
-                guard let self else { return }
-                selectedCategory = selectedCategory == category ? nil : category
-            })
+            .subscribe(onNext: { [weak self] in self?.posts = $0.data })
             .disposed(by: disposeBag)
-
-        input.distanceChanged
-            .observe(on: MainScheduler.instance)
-            .subscribe(onNext: { [weak self] in self?.distanceKM = $0 })
-            .disposed(by: disposeBag)
-
-        // ── 2. NEW 액티비티 fetch ────────────────────────────────────────────
-
-        Observable.merge(
-            input.viewOnAppear.asObservable(),
-            input.countrySelected.map { _ in () },
-            input.categorySelected.map { _ in () }
-        )
-        .observe(on: MainScheduler.instance)
-        .flatMapLatest { [weak self] _ -> Observable<[ActivitySummary]> in
-            guard let self else { return .empty() }
-            return self.fetchNewActivityListUseCase
-                .execute(
-                    country: self.selectedCountry.rawValue,
-                    category: self.selectedCategory?.rawValue
-                )
-                .asObservable()
-                .catch { error in
-                    print("🔴 [HomeVM] fetchNewActivities error:", error)
-                    return .empty()
-                }
-        }
-        .subscribe(onNext: { [weak self] in self?.newActivities = $0 })
-        .disposed(by: disposeBag)
-
-        // ── 3. 포스트 fetch ──────────────────────────────────────────────────
-
-        Observable.merge(
-            input.viewOnAppear.asObservable(),
-            input.countrySelected.map { _ in () },
-            input.categorySelected.map { _ in () },
-            input.distanceChanged.map { _ in () }
-        )
-        .observe(on: MainScheduler.instance)
-        .flatMapLatest { [weak self] _ -> Observable<PostSummaryPaginationList> in
-            guard let self else { return .empty() }
-            let distanceMeters = Int(self.distanceKM * 1000)
-            return self.fetchPostListUseCase
-                .execute(
-                    country: self.selectedCountry.rawValue,
-                    category: self.selectedCategory?.rawValue,
-                    maxDistanceMeters: distanceMeters,
-                    limit: 10,
-                    next: nil
-                )
-                .asObservable()
-                .catch { error in
-                    print("🔴 [HomeVM] fetchPosts error:", error)
-                    return .empty()
-                }
-        }
-        .subscribe(onNext: { [weak self] in self?.posts = $0.data })
-        .disposed(by: disposeBag)
     }
 }
