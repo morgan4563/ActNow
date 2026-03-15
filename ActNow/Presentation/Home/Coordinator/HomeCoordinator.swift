@@ -11,7 +11,8 @@ import Observation
 // MARK: - Destination
 
 enum HomeDestination: Hashable {
-    case activityDetail(String) // activityId
+    case activityDetail(String)                          // activityId
+    case activityList(Country, ActivityCategory?)        // 목록 화면
 }
 
 // MARK: - Coordinator
@@ -27,11 +28,26 @@ final class HomeCoordinator {
     /// activityId별 ViewModel 캐시 — push/pop 시 재생성 방지
     private var activityDetailCache: [String: ActivityDetailViewModel] = [:]
 
+    /// (country + category)별 ActivityListViewModel 캐시
+    private var activityListCache: [String: ActivityListViewModel] = [:]
+
     func activityDetailViewModel(for activityId: String) -> ActivityDetailViewModel {
         if let cached = activityDetailCache[activityId] { return cached }
         let vm = ActivityDetailViewModel(activityId: activityId)
         activityDetailCache[activityId] = vm
         return vm
+    }
+
+    func activityListViewModel(for country: Country, category: ActivityCategory?) -> ActivityListViewModel {
+        let key = "\(country.rawValue)_\(category?.rawValue ?? "all")"
+        if let cached = activityListCache[key] { return cached }
+        let vm = ActivityListViewModel(country: country, category: category)
+        activityListCache[key] = vm
+        return vm
+    }
+
+    func pushActivityList(country: Country, category: ActivityCategory?) {
+        path.append(HomeDestination.activityList(country, category))
     }
 
     func pop() {
@@ -53,6 +69,8 @@ struct HomeCoordinatorView: View {
                     switch destination {
                     case .activityDetail(let activityId):
                         ActivityDetailView(viewModel: coordinator.activityDetailViewModel(for: activityId))
+                    case .activityList(let country, let category):
+                        ActivityListView(viewModel: coordinator.activityListViewModel(for: country, category: category))
                     }
                 }
         }

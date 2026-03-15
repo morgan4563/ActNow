@@ -51,7 +51,15 @@ final class APIClient {
                         } catch {
                             single(.failure(NetworkError.decodingFailed))
                         }
-                    case .failure:
+
+                    case .failure(let afError):
+                        // requestRetryFailed: 인터셉터가 doNotRetryWithError를 반환한 경우
+                        // → 내부 retryError(ex. refreshTokenExpired)를 우선 전파
+                        if case .requestRetryFailed(let retryError, _) = afError,
+                           let networkError = retryError as? NetworkError {
+                            single(.failure(networkError))
+                            return
+                        }
                         if let statusCode = response.response?.statusCode {
                             let serverMessage = response.data.flatMap {
                                 try? JSONDecoder().decode(ServerErrorDTO.self, from: $0)
@@ -96,7 +104,13 @@ final class APIClient {
                     } catch {
                         single(.failure(NetworkError.decodingFailed))
                     }
-                case .failure:
+
+                case .failure(let afError):
+                    if case .requestRetryFailed(let retryError, _) = afError,
+                       let networkError = retryError as? NetworkError {
+                        single(.failure(networkError))
+                        return
+                    }
                     if let statusCode = response.response?.statusCode {
                         let serverMessage = response.data.flatMap {
                             try? JSONDecoder().decode(ServerErrorDTO.self, from: $0)
@@ -129,7 +143,13 @@ final class APIClient {
                     switch response.result {
                     case .success:
                         single(.success(()))
-                    case .failure:
+
+                    case .failure(let afError):
+                        if case .requestRetryFailed(let retryError, _) = afError,
+                           let networkError = retryError as? NetworkError {
+                            single(.failure(networkError))
+                            return
+                        }
                         if let statusCode = response.response?.statusCode {
                             let serverMessage = response.data.flatMap {
                                 try? JSONDecoder().decode(ServerErrorDTO.self, from: $0)

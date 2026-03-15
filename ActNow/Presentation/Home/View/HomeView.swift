@@ -13,6 +13,8 @@ struct HomeView: View {
     // @Bindable 불필요 — $바인딩 미사용, @Observable 자동 추적
     let viewModel: HomeViewModel
 
+    @Environment(HomeCoordinator.self) private var coordinator
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -40,7 +42,10 @@ struct HomeView: View {
                 NewActivitySectionView(
                     activities: viewModel.newActivities,
                     onViewAll: {
-                        // TODO: - HomeCoordinator.pushActivityList()
+                        coordinator.pushActivityList(
+                            country: viewModel.selectedCountry,
+                            category: viewModel.selectedCategory
+                        )
                     }
                 )
                 .padding(.top, 24)

@@ -41,6 +41,18 @@ enum ActivityCategory: String, CaseIterable, Identifiable {
     case random      = "랜덤"
 
     var id: String { rawValue }
+
+    /// 네비게이션 타이틀용 영문 대문자 표기
+    var displayTitle: String {
+        switch self {
+        case .sightseeing: return "SIGHTSEEING"
+        case .tour:        return "TOUR"
+        case .packageTour: return "PACKAGE"
+        case .exciting:    return "EXCITING"
+        case .experience:  return "EXPERIENCE"
+        case .random:      return "RANDOM"
+        }
+    }
 }
 
 // MARK: - ViewModel

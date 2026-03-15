@@ -127,41 +127,27 @@ final class AuthInterceptor: RequestInterceptor {
     // MARK: - 토큰 갱신 요청 (별도 Session 사용)
 
     private func performTokenRefresh(completion: @escaping (Bool) -> Void) {
-        guard let url = URL(string: BaseURL.activityURL + "/v1/auth/refresh") else {
+        guard TokenStorage.shared.refreshToken != nil else {
+            print("🔴 [AuthInterceptor] performTokenRefresh — refreshToken 없음, 중단")
             completion(false)
             return
         }
 
-        var request = URLRequest(url: url)
-        request.method = .get
-        request.setValue(
-            SecretKey.SecretAPIKey,
-            forHTTPHeaderField: APIConstants.Header.sesacKey
-        )
-        request.setValue(
-            TokenStorage.shared.accessToken,
-            forHTTPHeaderField: APIConstants.Header.authorization
-        )
-        request.setValue(
-            TokenStorage.shared.refreshToken,
-            forHTTPHeaderField: APIConstants.Header.refreshToken
-        )
-
         print("🟡 [AuthInterceptor] performTokenRefresh 시작")
 
-        refreshSession.request(request)
+        // AuthRouter.refreshToken: SeSACKey + Authorization + RefreshToken 헤더 자동 포함
+        // refreshSession: interceptor 없는 별도 Session → adapt/retry 재귀 방지
+        // responseDecodable 대신 responseData 사용 — Swift 6 Sendable 제약 회피
+        refreshSession.request(AuthRouter.refreshToken)
             .validate(statusCode: 200..<300)
             .responseData { response in
                 switch response.result {
                 case .success(let data):
                     do {
-                        let dto = try JSONDecoder().decode(
-                            TokenRefreshResponseDTO.self,
-                            from: data
-                        )
-                        TokenStorage.shared.accessToken = dto.accessToken
+                        let dto = try JSONDecoder().decode(TokenRefreshResponseDTO.self, from: data)
+                        TokenStorage.shared.accessToken  = dto.accessToken
                         TokenStorage.shared.refreshToken = dto.refreshToken
-                        print("🟢 [AuthInterceptor] 토큰 갱신 성공")
+                        print("🟢 [AuthInterceptor] 토큰 갱신 성공 — 새 토큰 저장 완료")
                         completion(true)
                     } catch {
                         print("🔴 [AuthInterceptor] 토큰 디코딩 실패: \(error)")
@@ -169,13 +155,25 @@ final class AuthInterceptor: RequestInterceptor {
                     }
 
                 case .failure(let afError):
-                    let code = response.response?.statusCode ?? -1
+                    let code: Int
+                    if let httpCode = response.response?.statusCode {
+                        code = httpCode
+                    } else if case .responseValidationFailed(let reason) = afError,
+                              case .unacceptableStatusCode(let c) = reason {
+                        code = c
+                    } else {
+                        code = -1
+                    }
+
                     print("🔴 [AuthInterceptor] 토큰 갱신 실패 — statusCode: \(code), error: \(afError)")
-                    // 418: Refresh Token 만료, 401: 유효하지 않은 토큰 → 재로그인
-                    let needsRelogin = (code == APIConstants.StatusCode.expiredRefreshToken ||
-                                        code == APIConstants.StatusCode.unauthorized)
+
+                    // 418: Refresh Token 만료, 401: 유효하지 않은 토큰 → 강제 로그아웃
+                    let needsRelogin = (
+                        code == APIConstants.StatusCode.expiredRefreshToken ||
+                        code == APIConstants.StatusCode.unauthorized
+                    )
                     if needsRelogin {
-                        print("🔴 [AuthInterceptor] 리프레시 토큰 만료(statusCode: \(code)) — 토큰 삭제 후 로그인 화면으로 이동")
+                        print("🔴 [AuthInterceptor] 강제 로그아웃 처리 (statusCode: \(code))")
                         TokenStorage.shared.clearAll()
                         DispatchQueue.main.async {
                             NotificationCenter.default.post(
