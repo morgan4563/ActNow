@@ -13,6 +13,7 @@ import Observation
 enum HomeDestination: Hashable {
     case activityDetail(String)                          // activityId
     case activityList(Country, ActivityCategory?)        // 목록 화면
+    case search                                          // 검색 화면
 }
 
 // MARK: - Coordinator
@@ -23,7 +24,8 @@ final class HomeCoordinator {
     var path = NavigationPath()
 
     /// Coordinator가 ViewModel을 소유 — body 재렌더링 시 재생성 방지
-    let homeViewModel = HomeViewModel()
+    let homeViewModel   = HomeViewModel()
+    let searchViewModel = SearchViewModel()
 
     /// activityId별 ViewModel 캐시 — push/pop 시 재생성 방지
     private var activityDetailCache: [String: ActivityDetailViewModel] = [:]
@@ -50,6 +52,10 @@ final class HomeCoordinator {
         path.append(HomeDestination.activityList(country, category))
     }
 
+    func pushSearch() {
+        path.append(HomeDestination.search)
+    }
+
     func pop() {
         guard !path.isEmpty else { return }
         path.removeLast()
@@ -71,6 +77,8 @@ struct HomeCoordinatorView: View {
                         ActivityDetailView(viewModel: coordinator.activityDetailViewModel(for: activityId))
                     case .activityList(let country, let category):
                         ActivityListView(viewModel: coordinator.activityListViewModel(for: country, category: category))
+                    case .search:
+                        SearchView(viewModel: coordinator.searchViewModel)
                     }
                 }
         }

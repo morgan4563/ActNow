@@ -89,7 +89,7 @@ private extension HomeView {
                 }
 
                 Button {
-                    // TODO: - 검색 화면 이동
+                    coordinator.pushSearch()
                 } label: {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 20))

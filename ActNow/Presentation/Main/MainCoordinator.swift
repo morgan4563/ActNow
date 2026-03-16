@@ -12,25 +12,25 @@ import Observation
 
 enum MainTab: Int, Hashable, CaseIterable {
     case home
-    case search
     case keep
     case profile
+    case settings
 
     var title: String {
         switch self {
-        case .home:    return "홈"
-        case .search:  return "검색"
-        case .keep:    return "찜"
-        case .profile: return "프로필"
+        case .home:     return "홈"
+        case .keep:     return "찜"
+        case .profile:  return "프로필"
+        case .settings: return "설정"
         }
     }
 
     var icon: String {
         switch self {
-        case .home:    return "house.fill"
-        case .search:  return "magnifyingglass"
-        case .keep:    return "heart.fill"
-        case .profile: return "person.fill"
+        case .home:     return "house.fill"
+        case .keep:     return "heart.fill"
+        case .profile:  return "person.fill"
+        case .settings: return "gearshape.fill"
         }
     }
 }
@@ -43,7 +43,6 @@ final class MainCoordinator {
     var selectedTab: MainTab = .home
 
     private(set) var homeCoordinator = HomeCoordinator()
-    // TODO: - SearchCoordinator 추가
     // TODO: - KeepCoordinator 추가
 }
 
@@ -60,11 +59,6 @@ struct MainCoordinatorView: View {
                 .tabItem { Label(MainTab.home.title, systemImage: MainTab.home.icon) }
                 .tag(MainTab.home)
 
-            // TODO: - SearchCoordinatorView
-            Text("검색")
-                .tabItem { Label(MainTab.search.title, systemImage: MainTab.search.icon) }
-                .tag(MainTab.search)
-
             // TODO: - KeepCoordinatorView
             Text("찜")
                 .tabItem { Label(MainTab.keep.title, systemImage: MainTab.keep.icon) }
@@ -73,6 +67,10 @@ struct MainCoordinatorView: View {
             ProfileCoordinatorView()
                 .tabItem { Label(MainTab.profile.title, systemImage: MainTab.profile.icon) }
                 .tag(MainTab.profile)
+
+            SettingsCoordinatorView()
+                .tabItem { Label(MainTab.settings.title, systemImage: MainTab.settings.icon) }
+                .tag(MainTab.settings)
         }
         .tint(Color.blackSeafoam)
         .environment(coordinator)
