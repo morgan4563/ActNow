@@ -1,0 +1,41 @@
+//
+//  KeepCoordinator.swift
+//  ActNow
+//
+
+import SwiftUI
+import Observation
+
+// MARK: - Destination
+
+enum KeepDestination: Hashable {
+    case activityDetail(String)
+}
+
+// MARK: - Coordinator
+
+@Observable
+final class KeepCoordinator {
+    var path          = NavigationPath()
+    let keepViewModel = KeepViewModel()
+}
+
+// MARK: - CoordinatorView
+
+struct KeepCoordinatorView: View {
+
+    @State private var coordinator = KeepCoordinator()
+
+    var body: some View {
+        NavigationStack(path: $coordinator.path) {
+            KeepView(viewModel: coordinator.keepViewModel)
+                .navigationDestination(for: KeepDestination.self) { destination in
+                    switch destination {
+                    case .activityDetail(let id):
+                        ActivityDetailView(viewModel: ActivityDetailViewModel(activityId: id))
+                    }
+                }
+        }
+        .environment(coordinator)
+    }
+}

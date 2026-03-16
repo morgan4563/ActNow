@@ -43,7 +43,6 @@ final class MainCoordinator {
     var selectedTab: MainTab = .home
 
     private(set) var homeCoordinator = HomeCoordinator()
-    // TODO: - KeepCoordinator 추가
 }
 
 // MARK: - CoordinatorView
@@ -59,8 +58,7 @@ struct MainCoordinatorView: View {
                 .tabItem { Label(MainTab.home.title, systemImage: MainTab.home.icon) }
                 .tag(MainTab.home)
 
-            // TODO: - KeepCoordinatorView
-            Text("찜")
+            KeepCoordinatorView()
                 .tabItem { Label(MainTab.keep.title, systemImage: MainTab.keep.icon) }
                 .tag(MainTab.keep)
 
