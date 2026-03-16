@@ -8,7 +8,8 @@ import Observation
 
 @Observable
 final class SettingsCoordinator {
-    var path = NavigationPath()
+    var path            = NavigationPath()
+    let settingsViewModel = SettingsViewModel()   // Coordinator가 VM 소유
 }
 
 struct SettingsCoordinatorView: View {
@@ -17,7 +18,7 @@ struct SettingsCoordinatorView: View {
 
     var body: some View {
         NavigationStack(path: $coordinator.path) {
-            SettingsView()
+            SettingsView(viewModel: coordinator.settingsViewModel)
         }
         .environment(coordinator)
     }
