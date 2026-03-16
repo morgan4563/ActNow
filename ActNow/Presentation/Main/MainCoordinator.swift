@@ -45,7 +45,6 @@ final class MainCoordinator {
     private(set) var homeCoordinator = HomeCoordinator()
     // TODO: - SearchCoordinator 추가
     // TODO: - KeepCoordinator 추가
-    // TODO: - ProfileCoordinator 추가
 }
 
 // MARK: - CoordinatorView
@@ -71,8 +70,7 @@ struct MainCoordinatorView: View {
                 .tabItem { Label(MainTab.keep.title, systemImage: MainTab.keep.icon) }
                 .tag(MainTab.keep)
 
-            // TODO: - ProfileCoordinatorView
-            Text("프로필")
+            ProfileCoordinatorView()
                 .tabItem { Label(MainTab.profile.title, systemImage: MainTab.profile.icon) }
                 .tag(MainTab.profile)
         }
