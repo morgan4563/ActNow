@@ -8,11 +8,6 @@
 import Foundation
 import RxSwift
 
-/// /v1/banners 경로의 API
-protocol BannerRepository {
-    func fetchMain() -> Single<[Banner]>
-}
-
 final class DefaultBannerRepository: BannerRepository {
 
     private let apiClient: APIClient

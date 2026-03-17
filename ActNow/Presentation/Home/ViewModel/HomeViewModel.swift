@@ -10,51 +10,6 @@ import Observation
 import RxSwift
 import RxCocoa
 
-// MARK: - Filter Models
-
-enum Country: String, CaseIterable, Identifiable {
-    case korea       = "대한민국"
-    case japan       = "일본"
-    case philippines = "필리핀"
-    case thailand    = "태국"
-    case australia   = "호주"
-
-    var id: String { rawValue }
-
-    var flagImage: ActNowImage {
-        switch self {
-        case .korea:       return .korea
-        case .japan:       return .japan
-        case .philippines: return .philippines
-        case .thailand:    return .thailand
-        case .australia:   return .australia
-        }
-    }
-}
-
-enum ActivityCategory: String, CaseIterable, Identifiable {
-    case sightseeing = "관광"
-    case tour        = "투어"
-    case packageTour = "패키지"
-    case exciting    = "익사이팅"
-    case experience  = "체험"
-    case random      = "랜덤"
-
-    var id: String { rawValue }
-
-    /// 네비게이션 타이틀용 영문 대문자 표기
-    var displayTitle: String {
-        switch self {
-        case .sightseeing: return "SIGHTSEEING"
-        case .tour:        return "TOUR"
-        case .packageTour: return "PACKAGE"
-        case .exciting:    return "EXCITING"
-        case .experience:  return "EXPERIENCE"
-        case .random:      return "RANDOM"
-        }
-    }
-}
-
 // MARK: - ViewModel
 
 @Observable
@@ -66,7 +21,7 @@ final class HomeViewModel {
     private(set) var selectedCategory: ActivityCategory? = nil
     private(set) var newActivities:    [ActivitySummary] = []
     private(set) var posts:            [PostSummary]     = []
-    private(set) var distanceKM:       Double            = 3.0
+    private(set) var postSortType:     PostSortType      = .createdAt
 
     // MARK: - Private
 
@@ -107,8 +62,8 @@ final class HomeViewModel {
         postFetchTrigger.onNext(())
     }
 
-    func changeDistance(_ km: Double) {
-        distanceKM = km
+    func togglePostSort() {
+        postSortType.toggle()
         postFetchTrigger.onNext(())
     }
 
@@ -139,14 +94,11 @@ final class HomeViewModel {
         postFetchTrigger
             .flatMapLatest { [weak self] _ -> Observable<PostSummaryPaginationList> in
                 guard let self else { return .empty() }
-                let distanceMeters = Int(self.distanceKM * 1000)
                 return self.fetchPostListUseCase
                     .execute(
                         country: self.selectedCountry.rawValue,
                         category: self.selectedCategory?.rawValue,
-                        maxDistanceMeters: distanceMeters,
-                        limit: 10,
-                        next: nil
+                        orderBy: self.postSortType.orderBy
                     )
                     .asObservable()
                     .catch { error in

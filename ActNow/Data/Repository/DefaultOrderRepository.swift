@@ -8,12 +8,6 @@
 import Foundation
 import RxSwift
 
-/// /v1/orders 경로의 API
-protocol OrderRepository {
-    func create(body: OrderCreateRequestDTO) -> Single<OrderCreateResult>
-    func fetchList() -> Single<[Order]>
-}
-
 final class DefaultOrderRepository: OrderRepository {
 
     private let apiClient: APIClient

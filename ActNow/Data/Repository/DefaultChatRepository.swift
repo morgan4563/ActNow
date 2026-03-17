@@ -9,15 +9,6 @@ import Foundation
 import Alamofire
 import RxSwift
 
-/// /v1/chats 경로의 API
-protocol ChatRepository {
-    func createRoom(opponentId: String) -> Single<ChatRoom>
-    func fetchRoomList() -> Single<[ChatRoom]>
-    func sendMessage(roomId: String, content: String, files: [String]?) -> Single<ChatMessage>
-    func fetchHistory(roomId: String, next: String?) -> Single<[ChatMessage]>
-    func uploadFiles(roomId: String, filesData: [(Data, String, String)]) -> Single<[String]>
-}
-
 final class DefaultChatRepository: ChatRepository {
 
     private let apiClient: APIClient

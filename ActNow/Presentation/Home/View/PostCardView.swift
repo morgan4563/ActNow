@@ -27,6 +27,7 @@ struct PostCardView: View {
         .padding(.vertical, 16)
 
         Divider()
+            .padding(.horizontal, 20)
     }
 }
 

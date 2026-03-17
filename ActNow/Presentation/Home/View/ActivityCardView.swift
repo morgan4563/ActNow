@@ -11,8 +11,8 @@ import Kingfisher
 struct ActivityCardView: View {
 
     let activity: ActivitySummary
-
-    private let cardWidth: CGFloat = 280
+    var size: CGFloat = 280
+    var gradientStartPoint: UnitPoint = .top
 
     var body: some View {
         KFImage(URL(string: activity.thumbnails.first ?? ""))
@@ -20,12 +20,13 @@ struct ActivityCardView: View {
             .placeholder { Color.lightSeafoam }
             .resizable()
             .aspectRatio(contentMode: .fill)
-            .frame(width: cardWidth, height: cardWidth)
+            .frame(width: size, height: size)
             .clipped()
             .overlay { gradientOverlay }
             .overlay(alignment: .topLeading) { locationBadge }
             .overlay(alignment: .bottomLeading) { bottomContent }
             .clipShape(RoundedRectangle(cornerRadius: 16))
+            .shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: 6)
     }
 }
 
@@ -35,8 +36,8 @@ private extension ActivityCardView {
 
     var gradientOverlay: some View {
         LinearGradient(
-            colors: [.clear, .black.opacity(0.7)],
-            startPoint: .top,
+            colors: [.clear, .black.opacity(0.75)],
+            startPoint: gradientStartPoint,
             endPoint: .bottom
         )
     }

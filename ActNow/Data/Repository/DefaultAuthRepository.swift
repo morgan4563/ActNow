@@ -7,11 +7,6 @@
 
 import RxSwift
 
-/// /v1/auth 경로의 API
-protocol AuthRepository {
-    func refreshToken() -> Single<AuthToken>
-}
-
 final class DefaultAuthRepository: AuthRepository {
 
     private let apiClient: APIClient

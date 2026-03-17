@@ -23,7 +23,7 @@ final class KeepViewModel {
 
     // MARK: - UI State
 
-    var keepMode: KeepMode                      = .activity
+    private(set) var keepMode: KeepMode         = .activity
     private(set) var keptActivities: [ActivitySummary]  = []
     private(set) var likedPosts: [PostSummary]          = []
     private(set) var isLoading                  = false

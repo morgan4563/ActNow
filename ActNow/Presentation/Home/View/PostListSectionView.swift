@@ -9,23 +9,18 @@ import SwiftUI
 
 struct PostListSectionView: View {
 
-    let posts:            [PostSummary]
-    let distanceKM:       Double
-    let onDistanceChange: (Double) -> Void
+    let posts:         [PostSummary]
+    let sortType:      PostSortType
+    let onSortToggle:  () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             sectionHeader
                 .padding(.horizontal, 20)
-                .padding(.top, 24)
-                .padding(.bottom, 16)
-
-            distanceSlider
-                .padding(.horizontal, 20)
-                .padding(.bottom, 8)
+                .padding(.top, 20)
 
             if posts.isEmpty {
-                skeletonView
+                emptyView
             } else {
                 ForEach(posts) { post in
                     PostCardView(post: post)
@@ -42,37 +37,38 @@ private extension PostListSectionView {
     var sectionHeader: some View {
         HStack {
             Text("액티비티 포스트")
-                .font(.pretendard(.bold, size: 16))
+                .font(.pretendard(.bold, size: 14))
+                .foregroundStyle(Color.gray90)
 
             Spacer()
 
-            Button {
-                // TODO: - 정렬 옵션 시트
-            } label: {
+            Button(action: onSortToggle) {
                 HStack(spacing: 4) {
-                    Text("최신순")
-                        .font(.pretendard(.regular, size: 13))
-                        .foregroundStyle(Color.primary.opacity(0.7))
+                    Text(sortType.buttonTitle)
+                        .font(.pretendard(.semiBold, size: 12))
+                        .foregroundStyle(Color.deepSeafoam)
                     Image(systemName: "line.3.horizontal.decrease")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Color.primary.opacity(0.7))
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color.deepSeafoam)
                 }
             }
         }
     }
 
-    var distanceSlider: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Distance \(Int(distanceKM))KM")
-                .font(.pretendard(.medium, size: 13))
-                .foregroundStyle(Color.primary.opacity(0.7))
-
-            Slider(value: Binding(
-                get: { distanceKM },
-                set: { onDistanceChange($0) }
-            ), in: 1...20, step: 1)
-            .tint(Color.blackSeafoam)
+    var emptyView: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "doc.text.magnifyingglass")
+                .font(.system(size: 44))
+                .foregroundStyle(Color.lightSeafoam)
+            Text("주변 게시글이 없어요")
+                .font(.pretendard(.semiBold, size: 15))
+                .foregroundStyle(Color.gray60)
+            Text("다른 국가나 카테고리를 선택해보세요")
+                .font(.pretendard(.regular, size: 13))
+                .foregroundStyle(Color.gray45)
         }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 48)
     }
 
     var skeletonView: some View {
@@ -86,7 +82,6 @@ private extension PostListSectionView {
 
     var skeletonCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // Creator row skeleton
             HStack(spacing: 10) {
                 Circle()
                     .fill(Color.lightSeafoam.opacity(0.5))
@@ -95,12 +90,10 @@ private extension PostListSectionView {
                     .fill(Color.lightSeafoam.opacity(0.5))
                     .frame(width: 100, height: 14)
             }
-            // Image skeleton
             RoundedRectangle(cornerRadius: 8)
                 .fill(Color.lightSeafoam.opacity(0.5))
                 .frame(maxWidth: .infinity)
                 .frame(height: 200)
-            // Text skeleton
             RoundedRectangle(cornerRadius: 4)
                 .fill(Color.lightSeafoam.opacity(0.5))
                 .frame(width: 180, height: 14)
@@ -116,9 +109,9 @@ private extension PostListSectionView {
 #Preview {
     ScrollView {
         PostListSectionView(
-            posts: [.mock, .mock],
-            distanceKM: 3.0,
-            onDistanceChange: { _ in }
+            posts: [],
+            sortType: .createdAt,
+            onSortToggle: {}
         )
     }
 }

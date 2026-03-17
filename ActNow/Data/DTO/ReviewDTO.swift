@@ -45,11 +45,34 @@ struct ReviewResponseDTO: Decodable {
     let user_total_rating: Double
     let createdAt: String
     let updatedAt: String
+
+    func toDomain() -> ReviewSummary {
+        ReviewSummary(
+            id: review_id,
+            content: content,
+            rating: rating,
+            reviewImageUrls: review_image_urls,
+            reservationItemName: reservation_item_name,
+            reservationItemTime: reservation_item_time,
+            creator: creator.toDomain(),
+            userTotalReviewCount: user_total_review_count,
+            userTotalRating: user_total_rating,
+            createdAt: createdAt,
+            updatedAt: updatedAt
+        )
+    }
 }
 
 struct ReviewListResponseDTO: Decodable {
     let data: [ReviewResponseDTO]
     let next_cursor: String
+
+    func toDomain() -> ReviewSummaryList {
+        ReviewSummaryList(
+            data: data.map { $0.toDomain() },
+            nextCursor: next_cursor
+        )
+    }
 }
 
 // MARK: - GET /v1/activities/{activity_id}/reviews/reviews-ratings (별점별 리뷰 개수)

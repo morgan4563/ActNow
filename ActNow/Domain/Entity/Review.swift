@@ -26,3 +26,30 @@ struct UserReviewList {
     let data: [UserReview]
     let nextCursor: String
 }
+
+/// 액티비티 리뷰 목록 아이템 (작성자 통계 포함)
+struct ReviewSummary: Identifiable {
+    let id: String
+    let content: String
+    let rating: Int
+    let reviewImageUrls: [String]
+    let reservationItemName: String
+    let reservationItemTime: String
+    let creator: UserSummary
+    let userTotalReviewCount: Int
+    let userTotalRating: Double
+    let createdAt: String
+    let updatedAt: String
+}
+
+/// 액티비티 리뷰 목록 + 커서 페이지네이션
+struct ReviewSummaryList {
+    let data: [ReviewSummary]
+    let nextCursor: String
+}
+
+/// 별점별 리뷰 개수
+struct ReviewRating {
+    let rating: Int
+    let count: Int
+}

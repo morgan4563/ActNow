@@ -41,9 +41,9 @@ final class ActivityListViewModel {
 
     init(
         country: Country,
-        category: ActivityCategory?,
-        fetchActivityListUseCase: FetchActivityListUseCase   = DefaultFetchActivityListUseCase(),
-        fetchBannerListUseCase:   FetchBannerListUseCase     = DefaultFetchBannerListUseCase(),
+        category: ActivityCategory?                           = nil,
+        fetchActivityListUseCase: FetchActivityListUseCase    = DefaultFetchActivityListUseCase(),
+        fetchBannerListUseCase:   FetchBannerListUseCase      = DefaultFetchBannerListUseCase(),
         fetchActivityDetailUseCase: FetchActivityDetailUseCase = DefaultFetchActivityDetailUseCase()
     ) {
         self.country = country

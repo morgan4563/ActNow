@@ -9,7 +9,7 @@ import RxSwift
 @Observable
 final class SettingsViewModel {
 
-    var isLoading    = false
+    private(set) var isLoading = false
     var errorMessage: String?
 
     private let disposeBag        = DisposeBag()

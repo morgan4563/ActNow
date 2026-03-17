@@ -27,30 +27,45 @@ struct CountryFilterView: View {
     private func countryChip(_ country: Country) -> some View {
         let isSelected = selectedCountry == country
         return Button {
+            guard !isSelected else { return }
             onSelect(country)
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: 0) {
                 Image(country.flagImage)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 36, height: 36)
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                    .frame(width: 48, height: 48)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .padding(.leading, 8)
+
                 Text(country.rawValue)
-                    .font(.pretendard(isSelected ? .semiBold : .regular, size: 14))
-                    .foregroundStyle(isSelected ? Color.blackSeafoam : Color.primary)
+                    .font(.pretendard(isSelected ? .bold : .medium, size: 13))
+                    .foregroundStyle(isSelected ? Color.deepSeafoam : Color.gray75)
+                    .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .background {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(isSelected ? Color.lightSeafoam : Color.white)
-            }
-            .shadow(color: .black.opacity(0.06), radius: 4, x: 0, y: 2)
+            .frame(width: 132, height: 52)
+            .background(
+                isSelected ? Color.lightSeafoam : Color.gray0,
+                in: RoundedRectangle(cornerRadius: 8)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(
+                        isSelected ? Color.deepSeafoam : Color.gray30,
+                        lineWidth: 1
+                    )
+            )
         }
         .buttonStyle(.plain)
+        .animation(.easeInOut(duration: 0.15), value: selectedCountry)
     }
 }
 
 #Preview {
-    CountryFilterView(selectedCountry: .korea) { _ in }
+    VStack(spacing: 16) {
+        CountryFilterView(selectedCountry: .korea)   { _ in }
+        CountryFilterView(selectedCountry: .japan)   { _ in }
+    }
+    .padding()
+    .background(Color.gray15)
 }

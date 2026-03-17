@@ -24,7 +24,7 @@ final class SearchViewModel {
     // MARK: - UI State
 
     var searchText                          = ""
-    var searchMode: SearchMode              = .activity
+    private(set) var searchMode: SearchMode = .activity
     private(set) var activityResults: [ActivitySummary] = []
     private(set) var postResults: [PostSummary]         = []
     private(set) var isLoading              = false

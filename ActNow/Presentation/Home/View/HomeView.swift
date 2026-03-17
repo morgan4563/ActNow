@@ -36,11 +36,11 @@ struct HomeView: View {
                     selectedCategory: viewModel.selectedCategory,
                     onSelect: { viewModel.selectCategory($0) }
                 )
-                .padding(.top, 4)
 
                 // MARK: - NEW 액티비티
                 NewActivitySectionView(
                     activities: viewModel.newActivities,
+                    filterKey: "\(viewModel.selectedCountry.rawValue)-\(viewModel.selectedCategory?.rawValue ?? "all")",
                     onViewAll: {
                         coordinator.pushActivityList(
                             country: viewModel.selectedCountry,
@@ -48,18 +48,26 @@ struct HomeView: View {
                         )
                     }
                 )
-                .padding(.top, 24)
+                .padding(.top, 16)
+                .padding(.bottom, 8)
 
                 // MARK: - 액티비티 포스트
                 PostListSectionView(
                     posts: viewModel.posts,
-                    distanceKM: viewModel.distanceKM,
-                    onDistanceChange: { viewModel.changeDistance($0) }
+                    sortType: viewModel.postSortType,
+                    onSortToggle: { viewModel.togglePostSort() }
                 )
                 .padding(.bottom, 32)
+                .background(Color.gray0)
+                .overlay(alignment: .top) {
+                    Rectangle()
+                        .fill(Color.lightSeafoam)
+                        .frame(height: 1)
+                }
             }
         }
         .scrollIndicators(.hidden)
+        .background(Color.gray15)
         .navigationBarHidden(true)
         .onAppear {
             viewModel.onAppear()
@@ -73,9 +81,9 @@ private extension HomeView {
 
     var topNavigationBar: some View {
         HStack {
-            Text("SESAC ACTIVITY")
-                .font(.pretendard(.bold, size: 18))
-                .foregroundStyle(Color.blackSeafoam)
+            Text("ACT NOW")
+                .font(.paperlogy(.black, size: 15))
+                .foregroundStyle(Color.deepSeafoam)
 
             Spacer()
 
@@ -83,17 +91,23 @@ private extension HomeView {
                 Button {
                     // TODO: - 알림 화면 이동
                 } label: {
-                    Image(systemName: "bell")
-                        .font(.system(size: 20))
-                        .foregroundStyle(Color.blackSeafoam)
+                    Image(.noti)
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 28, height: 28)
+                        .foregroundStyle(Color.gray75)
                 }
 
                 Button {
                     coordinator.pushSearch()
                 } label: {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 20))
-                        .foregroundStyle(Color.blackSeafoam)
+                    Image(.search)
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 28, height: 28)
+                        .foregroundStyle(Color.gray75)
                 }
             }
         }

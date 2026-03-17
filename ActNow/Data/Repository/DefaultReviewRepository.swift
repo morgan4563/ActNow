@@ -9,17 +9,6 @@ import Foundation
 import Alamofire
 import RxSwift
 
-/// /v1/activities/{activity_id}/reviews 경로의 API
-protocol ReviewRepository {
-    func uploadFiles(activityId: String, filesData: [(Data, String, String)]) -> Single<[String]>
-    func create(activityId: String, body: ReviewCreateRequestDTO) -> Single<UserReview>
-    func fetchList(activityId: String, next: String?, limit: Int?) -> Single<ReviewListResponseDTO>
-    func fetchDetail(activityId: String, reviewId: String) -> Single<UserReview>
-    func update(activityId: String, reviewId: String, body: ReviewUpdateRequestDTO) -> Single<UserReview>
-    func delete(activityId: String, reviewId: String) -> Single<Void>
-    func fetchRatings(activityId: String) -> Single<[ReviewRatingResponseDTO]>
-}
-
 final class DefaultReviewRepository: ReviewRepository {
 
     private let apiClient: APIClient
@@ -58,11 +47,12 @@ final class DefaultReviewRepository: ReviewRepository {
 
     // MARK: - GET /v1/activities/{activity_id}/reviews
 
-    func fetchList(activityId: String, next: String?, limit: Int?) -> Single<ReviewListResponseDTO> {
+    func fetchList(activityId: String, next: String?, limit: Int?) -> Single<ReviewSummaryList> {
         apiClient.request(
             ReviewRouter.fetchList(activityId: activityId, next: next, limit: limit),
             type: ReviewListResponseDTO.self
         )
+        .map { $0.toDomain() }
     }
 
     // MARK: - GET /v1/activities/{activity_id}/reviews/{review_id}
@@ -95,11 +85,11 @@ final class DefaultReviewRepository: ReviewRepository {
 
     // MARK: - GET /v1/activities/{activity_id}/reviews/reviews-ratings
 
-    func fetchRatings(activityId: String) -> Single<[ReviewRatingResponseDTO]> {
+    func fetchRatings(activityId: String) -> Single<[ReviewRating]> {
         apiClient.request(
             ReviewRouter.fetchRatings(activityId: activityId),
             type: ReviewRatingListResponseDTO.self
         )
-        .map { $0.data }
+        .map { $0.data.map { ReviewRating(rating: $0.rating, count: $0.count) } }
     }
 }

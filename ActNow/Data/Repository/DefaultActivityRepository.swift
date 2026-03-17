@@ -8,17 +8,6 @@
 import Foundation
 import RxSwift
 
-/// /v1/activities 경로의 API
-protocol ActivityRepository {
-    func fetchList(country: String?, category: String?, limit: Int?, next: String?) -> Single<ActivitySummaryList>
-    func fetchDetail(activityId: String) -> Single<ActivityDetail>
-    func toggleKeep(activityId: String) -> Single<Bool>
-    func fetchNewList(country: String?, category: String?) -> Single<[ActivitySummary]>
-    func search(title: String?) -> Single<[ActivitySummary]>
-    func fetchMyKeeps(country: String?, category: String?, limit: String?, next: String?) -> Single<ActivitySummaryList>
-    func fetchUserReviews(userId: String, country: String?, category: String?, next: String?, limit: Int?) -> Single<UserReviewList>
-}
-
 final class DefaultActivityRepository: ActivityRepository {
 
     private let apiClient: APIClient
@@ -90,7 +79,7 @@ final class DefaultActivityRepository: ActivityRepository {
     func fetchMyKeeps(
         country: String?,
         category: String?,
-        limit: String?,
+        limit: Int?,
         next: String?
     ) -> Single<ActivitySummaryList> {
         apiClient.request(

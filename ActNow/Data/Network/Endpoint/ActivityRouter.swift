@@ -22,7 +22,7 @@ enum ActivityRouter: RouterType {
     /// 액티비티 검색
     case search(title: String?)
     /// 내가 킵한 액티비티 조회
-    case fetchMyKeeps(country: String?, category: String?, limit: String?, next: String?)
+    case fetchMyKeeps(country: String?, category: String?, limit: Int?, next: String?)
     /// 유저가 작성한 리뷰 목록 조회
     case fetchUserReviews(userId: String, country: String?, category: String?, next: String?, limit: Int?)
 
@@ -88,7 +88,7 @@ enum ActivityRouter: RouterType {
             var items: [URLQueryItem] = []
             if let country { items.append(URLQueryItem(name: "country", value: country)) }
             if let category { items.append(URLQueryItem(name: "category", value: category)) }
-            if let limit { items.append(URLQueryItem(name: "limit", value: limit)) }
+            if let limit { items.append(URLQueryItem(name: "limit", value: String(limit))) }
             if let next { items.append(URLQueryItem(name: "next", value: next)) }
             return items.isEmpty ? nil : items
 

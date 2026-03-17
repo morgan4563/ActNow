@@ -30,18 +30,18 @@ struct CategoryFilterView: View {
             onSelect(category)
         } label: {
             Text(category.rawValue)
-                .font(.pretendard(isSelected ? .semiBold : .regular, size: 13))
-                .foregroundStyle(isSelected ? .white : Color.primary.opacity(0.75))
+                .font(.pretendard(isSelected ? .bold : .medium, size: 13))
+                .foregroundStyle(isSelected ? Color.deepSeafoam : Color.gray75)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                 .background {
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(isSelected ? Color.blackSeafoam : Color.clear)
+                        .fill(isSelected ? Color.lightSeafoam : Color.clear)
                 }
                 .overlay {
                     RoundedRectangle(cornerRadius: 16)
                         .stroke(
-                            isSelected ? Color.clear : Color.gray.opacity(0.35),
+                            isSelected ? Color.deepSeafoam : Color.gray30,
                             lineWidth: 1
                         )
                 }

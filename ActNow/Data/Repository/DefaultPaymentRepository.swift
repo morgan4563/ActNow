@@ -8,12 +8,6 @@
 import Foundation
 import RxSwift
 
-/// /v1/payments 경로의 API
-protocol PaymentRepository {
-    func validate(impUid: String) -> Single<PaymentReceipt>
-    func fetchReceipt(orderCode: String) -> Single<Payment>
-}
-
 final class DefaultPaymentRepository: PaymentRepository {
 
     private let apiClient: APIClient

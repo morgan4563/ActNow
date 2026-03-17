@@ -9,24 +9,6 @@ import Foundation
 import Alamofire
 import RxSwift
 
-/// /v1/posts 경로의 API
-protocol PostRepository {
-    func uploadFiles(filesData: [(Data, String, String)]) -> Single<[String]>
-    func create(body: PostCreateRequestDTO) -> Single<PostDetail>
-    func fetchByGeolocation(
-        country: String?, category: String?,
-        longitude: String?, latitude: String?,
-        maxDistance: String?, limit: Int?, next: String?, orderBy: String?
-    ) -> Single<PostSummaryPaginationList>
-    func search(title: String?) -> Single<[PostSummary]>
-    func fetchDetail(postId: String) -> Single<PostDetail>
-    func update(postId: String, body: PostUpdateRequestDTO) -> Single<PostDetail>
-    func delete(postId: String) -> Single<Void>
-    func toggleLike(postId: String) -> Single<Bool>
-    func fetchByUser(userId: String, country: String?, category: String?, limit: Int?, next: String?) -> Single<PostSummaryPaginationList>
-    func fetchMyLikes(country: String?, category: String?, limit: Int?, next: String?) -> Single<PostSummaryPaginationList>
-}
-
 final class DefaultPostRepository: PostRepository {
 
     private let apiClient: APIClient

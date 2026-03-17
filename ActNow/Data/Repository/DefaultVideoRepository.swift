@@ -8,13 +8,6 @@
 import Foundation
 import RxSwift
 
-/// /v1/videos 경로의 API
-protocol VideoRepository {
-    func fetchList(next: String?, limit: Int?) -> Single<VideoList>
-    func fetchStreamUrl(videoId: String) -> Single<StreamInfo>
-    func toggleLike(videoId: String) -> Single<Bool>
-}
-
 final class DefaultVideoRepository: VideoRepository {
 
     private let apiClient: APIClient
