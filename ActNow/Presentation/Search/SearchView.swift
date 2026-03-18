@@ -165,8 +165,10 @@ private extension SearchView {
         VStack(spacing: 10) {
             resultHeader(count: viewModel.postResults.count, label: "게시글")
             ForEach(viewModel.postResults) { post in
-                // TODO: - 게시글 상세 화면 NavigationLink 연결
-                SearchPostCardView(post: post)
+                NavigationLink(value: HomeDestination.postDetail(post.id)) {
+                    SearchPostCardView(post: post)
+                }
+                .buttonStyle(.plain)
             }
         }
     }

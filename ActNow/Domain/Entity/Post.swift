@@ -81,6 +81,35 @@ struct PostSummary: Identifiable {
     let updatedAt: String
 }
 
+// MARK: - PostDetail Helpers
+
+extension PostDetail {
+
+    /// commentId에 해당하는 댓글 또는 대댓글을 제거한 새 PostDetail 반환 (옵티미스틱 삭제용)
+    func removingComment(id commentId: String) -> PostDetail {
+        let updated = comments
+            .filter { $0.id != commentId }
+            .map { comment in
+                PostComment(
+                    id: comment.id,
+                    content: comment.content,
+                    createdAt: comment.createdAt,
+                    creator: comment.creator,
+                    replies: comment.replies.filter { $0.id != commentId }
+                )
+            }
+        return PostDetail(
+            id: id, country: country, category: category,
+            title: title, content: content,
+            activity: activity, geolocation: geolocation,
+            creator: creator, files: files,
+            isLike: isLike, likeCount: likeCount,
+            comments: updated,
+            createdAt: createdAt, updatedAt: updatedAt
+        )
+    }
+}
+
 /// 게시글 목록 + 커서 페이지네이션
 struct PostSummaryPaginationList {
     let data: [PostSummary]

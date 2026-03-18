@@ -55,7 +55,8 @@ struct HomeView: View {
                 PostListSectionView(
                     posts: viewModel.posts,
                     sortType: viewModel.postSortType,
-                    onSortToggle: { viewModel.togglePostSort() }
+                    onSortToggle: { viewModel.togglePostSort() },
+                    onTapPost: { coordinator.pushPostDetail(postId: $0) }
                 )
                 .padding(.bottom, 32)
                 .background(Color.gray0)

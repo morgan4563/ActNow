@@ -12,6 +12,7 @@ struct PostListSectionView: View {
     let posts:         [PostSummary]
     let sortType:      PostSortType
     let onSortToggle:  () -> Void
+    let onTapPost:     (String) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -24,6 +25,8 @@ struct PostListSectionView: View {
             } else {
                 ForEach(posts) { post in
                     PostCardView(post: post)
+                        .contentShape(Rectangle())
+                        .onTapGesture { onTapPost(post.id) }
                 }
             }
         }
@@ -111,7 +114,8 @@ private extension PostListSectionView {
         PostListSectionView(
             posts: [],
             sortType: .createdAt,
-            onSortToggle: {}
+            onSortToggle: {},
+            onTapPost: { _ in }
         )
     }
 }

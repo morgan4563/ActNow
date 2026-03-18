@@ -14,6 +14,7 @@ enum HomeDestination: Hashable {
     case activityDetail(String)                          // activityId
     case activityList(Country, ActivityCategory?)        // 목록 화면
     case search                                          // 검색 화면
+    case postDetail(String)                              // postId
 }
 
 // MARK: - Coordinator
@@ -32,6 +33,9 @@ final class HomeCoordinator {
 
     /// (country + category)별 ActivityListViewModel 캐시
     private var activityListCache: [String: ActivityListViewModel] = [:]
+
+    /// postId별 PostDetailViewModel 캐시
+    private var postDetailCache: [String: PostDetailViewModel] = [:]
 
     func activityDetailViewModel(for activityId: String) -> ActivityDetailViewModel {
         if let cached = activityDetailCache[activityId] { return cached }
@@ -52,8 +56,19 @@ final class HomeCoordinator {
         path.append(HomeDestination.activityList(country, category))
     }
 
+    func postDetailViewModel(for postId: String) -> PostDetailViewModel {
+        if let cached = postDetailCache[postId] { return cached }
+        let vm = PostDetailViewModel(postId: postId)
+        postDetailCache[postId] = vm
+        return vm
+    }
+
     func pushSearch() {
         path.append(HomeDestination.search)
+    }
+
+    func pushPostDetail(postId: String) {
+        path.append(HomeDestination.postDetail(postId))
     }
 
     func pop() {
@@ -79,6 +94,8 @@ struct HomeCoordinatorView: View {
                         ActivityListView(viewModel: coordinator.activityListViewModel(for: country, category: category))
                     case .search:
                         SearchView(viewModel: coordinator.searchViewModel)
+                    case .postDetail(let postId):
+                        PostDetailView(viewModel: coordinator.postDetailViewModel(for: postId))
                     }
                 }
         }
