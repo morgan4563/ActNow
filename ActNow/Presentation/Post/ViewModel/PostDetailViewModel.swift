@@ -125,13 +125,11 @@ final class PostDetailViewModel {
 
     private func bindFetch() {
         fetchTrigger
-            .observe(on: MainScheduler.instance)
             .do(onNext: { [weak self] in self?.isLoading = true })
             .flatMapLatest { [weak self] _ -> Observable<PostDetail> in
                 guard let self else { return .empty() }
                 return fetchPostDetailUseCase.execute(postId: postId)
                     .asObservable()
-                    .observe(on: MainScheduler.instance)
                     .catch { [weak self] error in
                         self?.errorMessage = error.localizedDescription
                         self?.isLoading = false

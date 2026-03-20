@@ -8,7 +8,6 @@
 import Foundation
 import Observation
 import RxSwift
-import RxCocoa
 
 // MARK: - ViewModel
 
@@ -81,10 +80,7 @@ final class HomeViewModel {
                         category: self.selectedCategory?.rawValue
                     )
                     .asObservable()
-                    .catch { error in
-                        print("🔴 [HomeVM] fetchNewActivities error:", error)
-                        return .empty()
-                    }
+                    .catch { _ in .empty() }
             }
             .observe(on: MainScheduler.instance)
             .subscribe(onNext: { [weak self] in self?.newActivities = $0 })
@@ -101,10 +97,7 @@ final class HomeViewModel {
                         orderBy: self.postSortType.orderBy
                     )
                     .asObservable()
-                    .catch { error in
-                        print("🔴 [HomeVM] fetchPosts error:", error)
-                        return .empty()
-                    }
+                    .catch { _ in .empty() }
             }
             .observe(on: MainScheduler.instance)
             .subscribe(onNext: { [weak self] in self?.posts = $0.data })

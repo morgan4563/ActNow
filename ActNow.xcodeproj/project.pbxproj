@@ -14,6 +14,7 @@
 		9239939B2F5EBA0800CCFC41 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 9239939A2F5EBA0800CCFC41 /* Kingfisher */; };
 		9239939E2F5EBA3300CCFC41 /* SocketIO in Frameworks */ = {isa = PBXBuildFile; productRef = 9239939D2F5EBA3300CCFC41 /* SocketIO */; };
 		923993A12F5EBA8A00CCFC41 /* KakaoSDKAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 923993A02F5EBA8A00CCFC41 /* KakaoSDKAuth */; };
+		9239A4EE2F6A982F00CCFC41 /* iamport-ios in Frameworks */ = {isa = PBXBuildFile; productRef = 9239A4ED2F6A982F00CCFC41 /* iamport-ios */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -53,6 +54,7 @@
 				9239939E2F5EBA3300CCFC41 /* SocketIO in Frameworks */,
 				923993932F5EB9D500CCFC41 /* RxCocoa in Frameworks */,
 				923993A12F5EBA8A00CCFC41 /* KakaoSDKAuth in Frameworks */,
+				9239A4EE2F6A982F00CCFC41 /* iamport-ios in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -102,6 +104,7 @@
 				9239939A2F5EBA0800CCFC41 /* Kingfisher */,
 				9239939D2F5EBA3300CCFC41 /* SocketIO */,
 				923993A02F5EBA8A00CCFC41 /* KakaoSDKAuth */,
+				9239A4ED2F6A982F00CCFC41 /* iamport-ios */,
 			);
 			productName = ActNow;
 			productReference = 923992C02F5EAA0A00CCFC41 /* ActNow.app */;
@@ -137,6 +140,7 @@
 				923993992F5EBA0800CCFC41 /* XCRemoteSwiftPackageReference "Kingfisher" */,
 				9239939C2F5EBA3300CCFC41 /* XCRemoteSwiftPackageReference "socket" */,
 				9239939F2F5EBA8A00CCFC41 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */,
+				9239A4EC2F6A982F00CCFC41 /* XCRemoteSwiftPackageReference "iamport-ios" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 923992C12F5EAA0A00CCFC41 /* Products */;
@@ -421,6 +425,14 @@
 				minimumVersion = 2.27.2;
 			};
 		};
+		9239A4EC2F6A982F00CCFC41 /* XCRemoteSwiftPackageReference "iamport-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/iamport/iamport-ios?tab=readme-ov-file";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.4.7;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -453,6 +465,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 9239939F2F5EBA8A00CCFC41 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */;
 			productName = KakaoSDKAuth;
+		};
+		9239A4ED2F6A982F00CCFC41 /* iamport-ios */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9239A4EC2F6A982F00CCFC41 /* XCRemoteSwiftPackageReference "iamport-ios" */;
+			productName = "iamport-ios";
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

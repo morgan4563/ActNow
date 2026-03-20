@@ -23,6 +23,7 @@ enum NetworkError: Error, LocalizedError {
     case invalidAccessToken       // 401
     case forbidden                // 403
     case conflict                 // 409 (이미 가입된 이메일 등)
+    case notOrderOwner            // 445 (계정이 주문자와 일치하지 않음)
     case refreshTokenExpired      // 418
     case accessTokenExpired       // 419
     case loginRequired            // 420
@@ -52,6 +53,8 @@ enum NetworkError: Error, LocalizedError {
             return "권한이 없습니다."
         case .conflict:
             return "이미 존재하는 데이터입니다."
+        case .notOrderOwner:
+            return "계정이 주문자와 일치하지 않습니다."
         case .refreshTokenExpired:
             return "로그인이 만료되었습니다. 다시 로그인해주세요."
         case .accessTokenExpired:
@@ -81,6 +84,7 @@ enum NetworkError: Error, LocalizedError {
         case 401: return .invalidAccessToken
         case 403: return .forbidden
         case 409: return .conflict
+        case 445: return .notOrderOwner
         case 418: return .refreshTokenExpired
         case 419: return .accessTokenExpired
         case 420: return .loginRequired

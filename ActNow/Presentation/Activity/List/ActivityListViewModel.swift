@@ -77,8 +77,7 @@ final class ActivityListViewModel {
                     )
                 )
                 .asObservable()
-                .catch { [weak self] error in
-                    print("🔴 [ActivityListVM] Phase1 fetch error:", error)
+                .catch { [weak self] _ in
                     DispatchQueue.main.async { self?.isLoading = false }
                     return .empty()
                 }

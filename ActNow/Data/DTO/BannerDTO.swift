@@ -26,7 +26,7 @@ struct BannerResponseDTO: Decodable {
     func toDomain() -> Banner {
         Banner(
             name: name,
-            imageUrl: imageUrl,
+            imageUrl: imageUrl.absoluteImageURL,
             payload: payload.toDomain()
         )
     }

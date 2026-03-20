@@ -622,14 +622,24 @@ private extension ActivityDetailView {
 
                 Spacer()
 
-                Button("결제하기") {
-                    // TODO: - 결제 화면으로 이동
+                NavigationLink(
+                    value: HomeDestination.orderConfirm(
+                        activity.id,
+                        viewModel.selectedDate ?? "",
+                        viewModel.selectedTime ?? ""
+                    )
+                ) {
+                    Text("결제하기")
+                        .font(.pretendard(.bold, size: 20))
+                        .foregroundStyle(Color.gray0)
+                        .padding(.horizontal, 40)
+                        .padding(.vertical, 14)
+                        .background(
+                            viewModel.canReserve ? Color.blackSeafoam : Color.gray30,
+                            in: RoundedRectangle(cornerRadius: 12)
+                        )
                 }
-                .font(.pretendard(.bold, size: 20))
-                .foregroundStyle(Color.gray0)
-                .padding(.horizontal, 40)
-                .padding(.vertical, 14)
-                .background(Color.blackSeafoam, in: RoundedRectangle(cornerRadius: 12))
+                .disabled(!viewModel.canReserve)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 14)

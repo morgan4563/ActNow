@@ -34,46 +34,26 @@ final class APIClient {
         _ router: any RouterType,
         type: T.Type
     ) -> Single<T> {
-        return Single<T>.create { [weak self] single in
+        Single<T>.create { [weak self] single in
             guard let self else {
                 single(.failure(NetworkError.invalidRequest))
                 return Disposables.create()
             }
-
-            let dataRequest = self.session.request(router)
+            let req = self.session.request(router)
                 .validate(statusCode: 200..<300)
                 .responseData { response in
                     switch response.result {
                     case .success(let data):
                         do {
-                            let value = try JSONDecoder().decode(T.self, from: data)
-                            single(.success(value))
+                            single(.success(try JSONDecoder().decode(T.self, from: data)))
                         } catch {
                             single(.failure(NetworkError.decodingFailed))
                         }
-
                     case .failure(let afError):
-                        // requestRetryFailed: 인터셉터가 doNotRetryWithError를 반환한 경우
-                        // → 내부 retryError(ex. refreshTokenExpired)를 우선 전파
-                        if case .requestRetryFailed(let retryError, _) = afError,
-                           let networkError = retryError as? NetworkError {
-                            single(.failure(networkError))
-                            return
-                        }
-                        if let statusCode = response.response?.statusCode {
-                            let serverMessage = response.data.flatMap {
-                                try? JSONDecoder().decode(ServerErrorDTO.self, from: $0)
-                            }?.message
-                            single(.failure(NetworkError.from(statusCode: statusCode, message: serverMessage)))
-                        } else {
-                            single(.failure(NetworkError.invalidRequest))
-                        }
+                        single(.failure(self.mapError(afError, response: response)))
                     }
                 }
-
-            return Disposables.create {
-                dataRequest.cancel()
-            }
+            return Disposables.create { req.cancel() }
         }
     }
 
@@ -84,86 +64,67 @@ final class APIClient {
         multipartFormData: @escaping (MultipartFormData) -> Void,
         type: T.Type
     ) -> Single<T> {
-        return Single<T>.create { [weak self] single in
+        Single<T>.create { [weak self] single in
             guard let self else {
                 single(.failure(NetworkError.invalidRequest))
                 return Disposables.create()
             }
-
-            let dataRequest = self.session.upload(
-                multipartFormData: multipartFormData,
-                with: router
-            )
-            .validate(statusCode: 200..<300)
-            .responseData { response in
-                switch response.result {
-                case .success(let data):
-                    do {
-                        let value = try JSONDecoder().decode(T.self, from: data)
-                        single(.success(value))
-                    } catch {
-                        single(.failure(NetworkError.decodingFailed))
-                    }
-
-                case .failure(let afError):
-                    if case .requestRetryFailed(let retryError, _) = afError,
-                       let networkError = retryError as? NetworkError {
-                        single(.failure(networkError))
-                        return
-                    }
-                    if let statusCode = response.response?.statusCode {
-                        let serverMessage = response.data.flatMap {
-                            try? JSONDecoder().decode(ServerErrorDTO.self, from: $0)
-                        }?.message
-                        single(.failure(NetworkError.from(statusCode: statusCode, message: serverMessage)))
-                    } else {
-                        single(.failure(NetworkError.invalidRequest))
+            let req = self.session
+                .upload(multipartFormData: multipartFormData, with: router)
+                .validate(statusCode: 200..<300)
+                .responseData { response in
+                    switch response.result {
+                    case .success(let data):
+                        do {
+                            single(.success(try JSONDecoder().decode(T.self, from: data)))
+                        } catch {
+                            single(.failure(NetworkError.decodingFailed))
+                        }
+                    case .failure(let afError):
+                        single(.failure(self.mapError(afError, response: response)))
                     }
                 }
-            }
-
-            return Disposables.create {
-                dataRequest.cancel()
-            }
+            return Disposables.create { req.cancel() }
         }
     }
 
     // MARK: - 응답 Body 없는 요청 (logout 등)
 
     func requestWithEmptyResponse(_ router: any RouterType) -> Single<Void> {
-        return Single<Void>.create { [weak self] single in
+        Single<Void>.create { [weak self] single in
             guard let self else {
                 single(.failure(NetworkError.invalidRequest))
                 return Disposables.create()
             }
-
-            let dataRequest = self.session.request(router)
+            let req = self.session.request(router)
                 .validate(statusCode: 200..<300)
                 .responseData { response in
                     switch response.result {
                     case .success:
                         single(.success(()))
-
                     case .failure(let afError):
-                        if case .requestRetryFailed(let retryError, _) = afError,
-                           let networkError = retryError as? NetworkError {
-                            single(.failure(networkError))
-                            return
-                        }
-                        if let statusCode = response.response?.statusCode {
-                            let serverMessage = response.data.flatMap {
-                                try? JSONDecoder().decode(ServerErrorDTO.self, from: $0)
-                            }?.message
-                            single(.failure(NetworkError.from(statusCode: statusCode, message: serverMessage)))
-                        } else {
-                            single(.failure(NetworkError.invalidRequest))
-                        }
+                        single(.failure(self.mapError(afError, response: response)))
                     }
                 }
-
-            return Disposables.create {
-                dataRequest.cancel()
-            }
+            return Disposables.create { req.cancel() }
         }
+    }
+
+    // MARK: - Private
+
+    /// AFError → NetworkError 변환 (3개 메서드 공통)
+    /// - requestRetryFailed: 인터셉터가 doNotRetryWithError를 반환한 경우 내부 에러 우선 전파
+    private func mapError(_ afError: AFError, response: AFDataResponse<Data>) -> NetworkError {
+        if case .requestRetryFailed(let retryError, _) = afError,
+           let networkError = retryError as? NetworkError {
+            return networkError
+        }
+        if let statusCode = response.response?.statusCode {
+            let message = response.data.flatMap {
+                try? JSONDecoder().decode(ServerErrorDTO.self, from: $0)
+            }?.message
+            return NetworkError.from(statusCode: statusCode, message: message)
+        }
+        return NetworkError.invalidRequest
     }
 }

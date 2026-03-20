@@ -71,6 +71,9 @@ final class ActivityDetailViewModel {
 
     // MARK: - Helpers
 
+    /// 날짜 + 시간 모두 선택 시 결제 진행 가능
+    var canReserve: Bool { selectedDate != nil && selectedTime != nil }
+
     var selectedReservationItem: ActivityReservationItem? {
         activity?.reservationList.first { $0.itemName == selectedDate }
     }

@@ -15,6 +15,7 @@ enum HomeDestination: Hashable {
     case activityList(Country, ActivityCategory?)        // 목록 화면
     case search                                          // 검색 화면
     case postDetail(String)                              // postId
+    case orderConfirm(String, String, String)            // activityId, selectedDate, selectedTime
 }
 
 // MARK: - Coordinator
@@ -36,6 +37,14 @@ final class HomeCoordinator {
 
     /// postId별 PostDetailViewModel 캐시
     private var postDetailCache: [String: PostDetailViewModel] = [:]
+
+    func orderViewModel(activityId: String, selectedDate: String, selectedTime: String) -> OrderViewModel {
+        guard let activity = activityDetailCache[activityId]?.activity else {
+            fatalError("ActivityDetail not cached for activityId: \(activityId)")
+        }
+        // 결제는 매번 새 ViewModel (이전 결제 상태 재사용 방지)
+        return OrderViewModel(activity: activity, selectedDate: selectedDate, selectedTime: selectedTime)
+    }
 
     func activityDetailViewModel(for activityId: String) -> ActivityDetailViewModel {
         if let cached = activityDetailCache[activityId] { return cached }
@@ -75,6 +84,10 @@ final class HomeCoordinator {
         guard !path.isEmpty else { return }
         path.removeLast()
     }
+
+    func popToRoot() {
+        path = NavigationPath()
+    }
 }
 
 // MARK: - CoordinatorView
@@ -96,6 +109,12 @@ struct HomeCoordinatorView: View {
                         SearchView(viewModel: coordinator.searchViewModel)
                     case .postDetail(let postId):
                         PostDetailView(viewModel: coordinator.postDetailViewModel(for: postId))
+                    case .orderConfirm(let activityId, let date, let time):
+                        OrderConfirmView(viewModel: coordinator.orderViewModel(
+                            activityId:   activityId,
+                            selectedDate: date,
+                            selectedTime: time
+                        ))
                     }
                 }
         }

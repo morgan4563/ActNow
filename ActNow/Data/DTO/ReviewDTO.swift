@@ -51,7 +51,7 @@ struct ReviewResponseDTO: Decodable {
             id: review_id,
             content: content,
             rating: rating,
-            reviewImageUrls: review_image_urls,
+            reviewImageUrls: review_image_urls.map { $0.absoluteImageURL },
             reservationItemName: reservation_item_name,
             reservationItemTime: reservation_item_time,
             creator: creator.toDomain(),
