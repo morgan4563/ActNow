@@ -10,6 +10,7 @@ import Observation
 
 enum KeepDestination: Hashable {
     case activityDetail(String)
+    case postDetail(String)
 }
 
 // MARK: - Coordinator
@@ -33,6 +34,8 @@ struct KeepCoordinatorView: View {
                     switch destination {
                     case .activityDetail(let id):
                         ActivityDetailView(viewModel: ActivityDetailViewModel(activityId: id))
+                    case .postDetail(let id):
+                        PostDetailView(viewModel: PostDetailViewModel(postId: id))
                     }
                 }
         }

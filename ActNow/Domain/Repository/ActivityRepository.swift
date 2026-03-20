@@ -14,7 +14,7 @@ import RxSwift
 protocol ActivityRepository {
     func fetchList(country: String?, category: String?, limit: Int?, next: String?) -> Single<ActivitySummaryList>
     func fetchDetail(activityId: String) -> Single<ActivityDetail>
-    func toggleKeep(activityId: String) -> Single<Bool>
+    func toggleKeep(activityId: String, keepStatus: Bool) -> Single<Bool>
     func fetchNewList(country: String?, category: String?) -> Single<[ActivitySummary]>
     func search(title: String?) -> Single<[ActivitySummary]>
     func fetchMyKeeps(country: String?, category: String?, limit: Int?, next: String?) -> Single<ActivitySummaryList>

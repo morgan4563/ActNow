@@ -215,6 +215,10 @@ struct PostSummaryListResponseDTO: Decodable {
 
 // MARK: - POST /v1/posts/{post_id}/like
 
+struct PostLikeRequestBody: Encodable {
+    let like_status: Bool
+}
+
 struct PostLikeResponseDTO: Decodable {
     let like_status: Bool
 }

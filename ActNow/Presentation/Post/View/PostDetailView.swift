@@ -270,16 +270,24 @@ private extension PostDetailView {
 
     func likeRow(post: PostDetail) -> some View {
         HStack(spacing: 8) {
-            Image(post.isLike ? .likeFill : .likeEmpty)
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 20, height: 20)
-                .foregroundStyle(post.isLike ? Color.rosyPunch : Color.gray60)
+            Button {
+                viewModel.toggleLike()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(post.isLike ? .likeFill : .likeEmpty)
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 20, height: 20)
+                        .foregroundStyle(post.isLike ? Color.rosyPunch : Color.gray60)
 
-            Text("\(post.likeCount)")
-                .font(.pretendard(.medium, size: 14))
-                .foregroundStyle(Color.gray60)
+                    Text("\(post.likeCount)")
+                        .font(.pretendard(.medium, size: 14))
+                        .foregroundStyle(Color.gray60)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
 
             Spacer()
 

@@ -5,6 +5,7 @@
 
 import Foundation
 import RxSwift
+import RxCocoa
 
 enum KeepMode {
     case activity
@@ -41,6 +42,8 @@ final class KeepViewModel {
     // MARK: - Private
 
     private let fetchTrigger        = PublishSubject<Void>()
+    private let keepToggleTrigger   = PublishSubject<String>()
+    private let likeToggleTrigger   = PublishSubject<(String, Bool)>()
     private let disposeBag          = DisposeBag()
     private let activityRepository: ActivityRepository
     private let postRepository:     PostRepository
@@ -72,8 +75,24 @@ final class KeepViewModel {
 
     // MARK: - Intent
 
-    func onAppear()               { fetchTrigger.onNext(()) }
-    func switchMode(_ mode: KeepMode) { keepMode = mode }
+    func onAppear()                    { fetchTrigger.onNext(()) }
+    func switchMode(_ mode: KeepMode)  { keepMode = mode }
+
+    func toggleKeep(activityId: String) {
+        // 낙관적 UI: 즉시 목록에서 제거 (찜 탭이니까 토글 = un-keep)
+        keptActivities.removeAll { $0.id == activityId }
+        keepToggleTrigger.onNext(activityId)
+    }
+
+    func toggleLike(postId: String) {
+        // 낙관적 UI: 즉시 토글
+        if let idx = likedPosts.firstIndex(where: { $0.id == postId }) {
+            likedPosts[idx].isLike.toggle()
+            likedPosts[idx].likeCount += likedPosts[idx].isLike ? 1 : -1
+            let newLikeStatus = likedPosts[idx].isLike
+            likeToggleTrigger.onNext((postId, newLikeStatus))
+        }
+    }
 
     // MARK: - Bind
 
@@ -104,6 +123,84 @@ final class KeepViewModel {
                 self.keptActivities = activities
                 self.likedPosts     = posts
                 self.isLoading      = false
+            })
+            .disposed(by: disposeBag)
+
+        // ── Keep 토글 API ────────────────────────────────────────────────
+        keepToggleTrigger
+            .flatMapLatest { [weak self] activityId -> Observable<(String, Bool)> in
+                guard let self else { return .empty() }
+                return self.activityRepository
+                    .toggleKeep(activityId: activityId, keepStatus: false)
+                    .map { (activityId, $0) }
+                    .asObservable()
+                    .catch { [weak self] _ in
+                        // API 실패 시 다시 가져오기
+                        self?.fetchTrigger.onNext(())
+                        return .empty()
+                    }
+            }
+            .observe(on: MainScheduler.instance)
+            .subscribe(onNext: { activityId, isKeep in
+                // 알림 발송 → 다른 화면 동기화
+                NotificationCenter.default.post(
+                    name: .activityKeepDidChange,
+                    object: nil,
+                    userInfo: [
+                        "activityId": activityId,
+                        "isKeep": isKeep,
+                        "keepCount": 0
+                    ]
+                )
+            })
+            .disposed(by: disposeBag)
+
+        // ── Like 토글 API ──────────────────────────────────────────────────
+        likeToggleTrigger
+            .flatMapLatest { [weak self] postId, likeStatus -> Observable<(String, Bool)> in
+                guard let self else { return .empty() }
+                return self.postRepository
+                    .toggleLike(postId: postId, likeStatus: likeStatus)
+                    .map { (postId, $0) }
+                    .asObservable()
+                    .catch { [weak self] error in
+                        print("❤️ [Like 토글 실패] \(error)")
+                        // 실패 시 되돌리기
+                        DispatchQueue.main.async {
+                            if let idx = self?.likedPosts.firstIndex(where: { $0.id == postId }) {
+                                self?.likedPosts[idx].isLike.toggle()
+                                self?.likedPosts[idx].likeCount += (self?.likedPosts[idx].isLike ?? false) ? 1 : -1
+                            }
+                        }
+                        return .empty()
+                    }
+            }
+            .observe(on: MainScheduler.instance)
+            .subscribe(onNext: { [weak self] postId, isLike in
+                let likeCount = self?.likedPosts.first(where: { $0.id == postId })?.likeCount ?? 0
+                NotificationCenter.default.post(
+                    name: .postLikeDidChange,
+                    object: self,
+                    userInfo: ["postId": postId, "isLike": isLike, "likeCount": likeCount]
+                )
+            })
+            .disposed(by: disposeBag)
+
+        // ── 다른 화면에서 Like 변경 시 동기화 ─────────────────────────────
+        NotificationCenter.default.rx
+            .notification(.postLikeDidChange)
+            .observe(on: MainScheduler.instance)
+            .subscribe(onNext: { [weak self] notification in
+                guard let self,
+                      notification.object as AnyObject !== self,
+                      let postId = notification.userInfo?["postId"] as? String,
+                      let isLike = notification.userInfo?["isLike"] as? Bool,
+                      let likeCount = notification.userInfo?["likeCount"] as? Int
+                else { return }
+                if let idx = self.likedPosts.firstIndex(where: { $0.id == postId }) {
+                    self.likedPosts[idx].isLike = isLike
+                    self.likedPosts[idx].likeCount = likeCount
+                }
             })
             .disposed(by: disposeBag)
     }

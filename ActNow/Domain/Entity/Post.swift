@@ -57,8 +57,8 @@ struct PostDetail: Identifiable {
     let geolocation: PostGeolocation
     let creator: UserSummary
     let files: [String]
-    let isLike: Bool
-    let likeCount: Int
+    var isLike: Bool
+    var likeCount: Int
     let comments: [PostComment]
     let createdAt: String
     let updatedAt: String
@@ -75,8 +75,8 @@ struct PostSummary: Identifiable {
     let geolocation: PostGeolocation
     let creator: UserSummary
     let files: [String]
-    let isLike: Bool
-    let likeCount: Int
+    var isLike: Bool
+    var likeCount: Int
     let createdAt: String
     let updatedAt: String
 }
@@ -114,4 +114,10 @@ extension PostDetail {
 struct PostSummaryPaginationList {
     let data: [PostSummary]
     let nextCursor: String
+}
+
+/// Like 상태 변경 알림 (Detail ↔ List 동기화)
+extension Notification.Name {
+    /// userInfo: ["postId": String, "isLike": Bool, "likeCount": Int]
+    static let postLikeDidChange = Notification.Name("postLikeDidChange")
 }

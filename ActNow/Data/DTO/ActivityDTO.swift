@@ -196,6 +196,10 @@ struct ActivityDetailResponseDTO: Decodable {
 
 // MARK: - POST /v1/activities/{activity_id}/keep
 
+struct ActivityKeepRequestBody: Encodable {
+    let keep_status: Bool
+}
+
 struct ActivityKeepResponseDTO: Decodable {
     let keep_status: Bool
 }

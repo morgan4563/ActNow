@@ -11,6 +11,7 @@ struct ActivityRecommendedCardView: View {
 
     let activity: ActivitySummary
     var description: String? = nil
+    var onKeepTapped: (() -> Void)? = nil
 
     private let cardWidth:   CGFloat = 253
     private let imageWidth:  CGFloat = 233
@@ -50,13 +51,19 @@ private extension ActivityRecommendedCardView {
     }
 
     var keepIndicator: some View {
-        Image(.likeEmpty)
-            .resizable()
-            .renderingMode(.template)
-            .scaledToFit()
-            .frame(width: 24, height: 24)
-            .foregroundStyle(.white)
-            .padding(10)
+        Button {
+            onKeepTapped?()
+        } label: {
+            Image(activity.isKeep ? .likeFill : .likeEmpty)
+                .resizable()
+                .renderingMode(.template)
+                .scaledToFit()
+                .frame(width: 24, height: 24)
+                .foregroundStyle(activity.isKeep ? Color.rosyPunch : .white)
+                .padding(10)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
     }
 
     var locationBadge: some View {

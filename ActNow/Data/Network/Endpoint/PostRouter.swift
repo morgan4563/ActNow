@@ -30,7 +30,7 @@ enum PostRouter: RouterType {
     /// 게시글 삭제
     case delete(postId: String)
     /// 게시글 좋아요/좋아요 취소
-    case toggleLike(postId: String)
+    case toggleLike(postId: String, likeStatus: Bool)
     /// 유저가 작성한 게시글 조회
     case fetchByUser(userId: String, country: String?, category: String?, limit: Int?, next: String?)
     /// 내가 좋아요한 게시글 조회
@@ -49,7 +49,7 @@ enum PostRouter: RouterType {
         case .fetchDetail(let postId):      return "/v1/posts/\(postId)"
         case .update(let postId, _):        return "/v1/posts/\(postId)"
         case .delete(let postId):           return "/v1/posts/\(postId)"
-        case .toggleLike(let postId):       return "/v1/posts/\(postId)/like"
+        case .toggleLike(let postId, _):    return "/v1/posts/\(postId)/like"
         case .fetchByUser(let userId, _, _, _, _): return "/v1/posts/users/\(userId)"
         case .fetchMyLikes:                 return "/v1/posts/likes/me"
         }
@@ -80,9 +80,10 @@ enum PostRouter: RouterType {
 
     var parameters: (any Encodable)? {
         switch self {
-        case .create(let body):       return body
-        case .update(_, let body):    return body
-        default:                      return nil
+        case .create(let body):                return body
+        case .update(_, let body):             return body
+        case .toggleLike(_, let likeStatus):   return PostLikeRequestBody(like_status: likeStatus)
+        default:                               return nil
         }
     }
 

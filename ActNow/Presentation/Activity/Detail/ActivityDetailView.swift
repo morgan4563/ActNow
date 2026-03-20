@@ -179,7 +179,7 @@ private extension ActivityDetailView {
 
     var keepButton: some View {
         Button { viewModel.toggleKeep() } label: {
-            Image(viewModel.isKeep ? .keepFill : .keepEmpty)
+            Image(viewModel.isKeep ? .likeFill : .likeEmpty)
                 .renderingMode(.template)
                 .resizable()
                 .scaledToFit()
@@ -221,7 +221,7 @@ private extension ActivityDetailView {
             statItem(
                 icon: Image(.keepFill),
                 label: "KEEP",
-                value: "\(activity.keepCount)회"
+                value: "\(viewModel.keepCount)회"
             )
             Spacer()
         }

@@ -56,8 +56,14 @@ struct ActivitySummary: Identifiable {
     let tags: [String]
     let pointReward: Double?
     let isAdvertisement: Bool
-    let isKeep: Bool
-    let keepCount: Int
+    var isKeep: Bool
+    var keepCount: Int
+}
+
+/// Keep 상태 변경 알림 (Detail ↔ List 동기화)
+extension Notification.Name {
+    /// userInfo: ["activityId": String, "isKeep": Bool, "keepCount": Int]
+    static let activityKeepDidChange = Notification.Name("activityKeepDidChange")
 }
 
 /// 액티비티 상세 정보

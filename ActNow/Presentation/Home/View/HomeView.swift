@@ -55,7 +55,8 @@ struct HomeView: View {
                     posts: viewModel.posts,
                     sortType: viewModel.postSortType,
                     onSortToggle: { viewModel.togglePostSort() },
-                    onTapPost: { coordinator.pushPostDetail(postId: $0) }
+                    onTapPost: { coordinator.pushPostDetail(postId: $0) },
+                    onLikeTapped: { viewModel.toggleLike(postId: $0) }
                 )
                 .padding(.bottom, 32)
                 .background(Color.gray0)

@@ -13,6 +13,7 @@ struct PostListSectionView: View {
     let sortType:      PostSortType
     let onSortToggle:  () -> Void
     let onTapPost:     (String) -> Void
+    var onLikeTapped:  ((String) -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -24,9 +25,12 @@ struct PostListSectionView: View {
                 emptyView
             } else {
                 ForEach(posts) { post in
-                    PostCardView(post: post)
-                        .contentShape(Rectangle())
-                        .onTapGesture { onTapPost(post.id) }
+                    PostCardView(
+                        post: post,
+                        onLikeTapped: { onLikeTapped?(post.id) }
+                    )
+                    .contentShape(Rectangle())
+                    .onTapGesture { onTapPost(post.id) }
                 }
             }
         }

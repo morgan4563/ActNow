@@ -43,9 +43,9 @@ final class DefaultActivityRepository: ActivityRepository {
 
     // MARK: - POST /v1/activities/{activity_id}/keep
 
-    func toggleKeep(activityId: String) -> Single<Bool> {
+    func toggleKeep(activityId: String, keepStatus: Bool) -> Single<Bool> {
         apiClient.request(
-            ActivityRouter.toggleKeep(activityId: activityId),
+            ActivityRouter.toggleKeep(activityId: activityId, keepStatus: keepStatus),
             type: ActivityKeepResponseDTO.self
         )
         .map { $0.keep_status }

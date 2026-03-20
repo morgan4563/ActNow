@@ -5,6 +5,7 @@
 
 import Foundation
 import RxSwift
+import RxCocoa
 
 @Observable
 final class PostDetailViewModel {
@@ -38,6 +39,7 @@ final class PostDetailViewModel {
     private let fetchTrigger  = PublishSubject<Void>()
     private let submitTrigger = PublishSubject<Void>()
     private let deleteTrigger = PublishSubject<String>()  // commentId
+    private let likeToggleTrigger = PublishSubject<(String, Bool)>()
     private let disposeBag    = DisposeBag()
 
     private let fetchPostDetailUseCase: FetchPostDetailUseCase
@@ -45,6 +47,7 @@ final class PostDetailViewModel {
     private let updateCommentUseCase:   UpdateCommentUseCase
     private let deleteCommentUseCase:   DeleteCommentUseCase
     private let userRepository:         UserRepository
+    private let postRepository:         PostRepository
 
     init(
         postId: String,
@@ -52,7 +55,8 @@ final class PostDetailViewModel {
         createCommentUseCase:   CreateCommentUseCase   = DefaultCreateCommentUseCase(),
         updateCommentUseCase:   UpdateCommentUseCase   = DefaultUpdateCommentUseCase(),
         deleteCommentUseCase:   DeleteCommentUseCase   = DefaultDeleteCommentUseCase(),
-        userRepository:         UserRepository         = DefaultUserRepository()
+        userRepository:         UserRepository         = DefaultUserRepository(),
+        postRepository:         PostRepository         = DefaultPostRepository()
     ) {
         self.postId                 = postId
         self.fetchPostDetailUseCase = fetchPostDetailUseCase
@@ -60,6 +64,7 @@ final class PostDetailViewModel {
         self.updateCommentUseCase   = updateCommentUseCase
         self.deleteCommentUseCase   = deleteCommentUseCase
         self.userRepository         = userRepository
+        self.postRepository         = postRepository
         bind()
     }
 
@@ -68,6 +73,17 @@ final class PostDetailViewModel {
     func onAppear() {
         fetchTrigger.onNext(())
         fetchCurrentUser()
+    }
+
+    // MARK: - Intent (Like)
+
+    func toggleLike() {
+        guard var current = post else { return }
+        // 낙관적 UI: 즉시 토글
+        current.isLike.toggle()
+        current.likeCount += current.isLike ? 1 : -1
+        post = current
+        likeToggleTrigger.onNext((postId, current.isLike))
     }
 
     // MARK: - Intent (Comment Input)
@@ -119,6 +135,8 @@ final class PostDetailViewModel {
         bindFetch()
         bindSubmit()
         bindDelete()
+        bindLikeToggle()
+        bindLikeNotification()
     }
 
     // MARK: Fetch
@@ -183,6 +201,61 @@ final class PostDetailViewModel {
                 self?.post = post
                 self?.cancelInput()
                 self?.isSubmitting = false
+            })
+            .disposed(by: disposeBag)
+    }
+
+    // MARK: Like Toggle
+
+    private func bindLikeToggle() {
+        likeToggleTrigger
+            .flatMapLatest { [weak self] postId, likeStatus -> Observable<(String, Bool)> in
+                guard let self else { return .empty() }
+                return self.postRepository
+                    .toggleLike(postId: postId, likeStatus: likeStatus)
+                    .map { (postId, $0) }
+                    .asObservable()
+                    .catch { [weak self] error in
+                        print("❤️ [Like 토글 실패] \(error)")
+                        // 실패 시 되돌리기
+                        DispatchQueue.main.async {
+                            guard var current = self?.post else { return }
+                            current.isLike.toggle()
+                            current.likeCount += current.isLike ? 1 : -1
+                            self?.post = current
+                        }
+                        return .empty()
+                    }
+            }
+            .observe(on: MainScheduler.instance)
+            .subscribe(onNext: { [weak self] postId, isLike in
+                // 다른 화면 동기화를 위한 Notification
+                let likeCount = self?.post?.likeCount ?? 0
+                NotificationCenter.default.post(
+                    name: .postLikeDidChange,
+                    object: self,
+                    userInfo: ["postId": postId, "isLike": isLike, "likeCount": likeCount]
+                )
+            })
+            .disposed(by: disposeBag)
+    }
+
+    private func bindLikeNotification() {
+        NotificationCenter.default.rx
+            .notification(.postLikeDidChange)
+            .observe(on: MainScheduler.instance)
+            .subscribe(onNext: { [weak self] notification in
+                guard let self,
+                      notification.object as AnyObject !== self,  // 자기 자신이 보낸 알림 무시
+                      let postId = notification.userInfo?["postId"] as? String,
+                      postId == self.postId,
+                      let isLike = notification.userInfo?["isLike"] as? Bool,
+                      let likeCount = notification.userInfo?["likeCount"] as? Int,
+                      var current = self.post
+                else { return }
+                current.isLike = isLike
+                current.likeCount = likeCount
+                self.post = current
             })
             .disposed(by: disposeBag)
     }

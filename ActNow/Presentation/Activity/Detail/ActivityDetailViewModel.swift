@@ -23,9 +23,11 @@ final class ActivityDetailViewModel {
     private(set) var selectedTime:     String?         = nil
     private(set) var resolvedAddress:  String?         = nil
 
-    /// keep 상태: 서버 응답 후 덮어쓰기, 초기엔 activity.isKeep 사용
+    /// keep 상태: 낙관적 UI로 즉시 변경, 초기엔 activity 값 사용
     private var isKeepOverride: Bool? = nil
+    private var keepCountOverride: Int? = nil
     var isKeep: Bool { isKeepOverride ?? activity?.isKeep ?? false }
+    var keepCount: Int { keepCountOverride ?? activity?.keepCount ?? 0 }
 
     // MARK: - Private
 
@@ -57,6 +59,10 @@ final class ActivityDetailViewModel {
     }
 
     func toggleKeep() {
+        // 낙관적 UI: 즉시 토글
+        let newKeep = !isKeep
+        isKeepOverride = newKeep
+        keepCountOverride = keepCount + (newKeep ? 1 : -1)
         keepTrigger.onNext(())
     }
 
@@ -128,13 +134,34 @@ final class ActivityDetailViewModel {
             .flatMapLatest { [weak self] _ -> Observable<Bool> in
                 guard let self else { return .empty() }
                 return self.activityRepository
-                    .toggleKeep(activityId: self.activityId)
+                    .toggleKeep(activityId: self.activityId, keepStatus: self.isKeep)
                     .asObservable()
-                    .catch { _ in .empty() }
+                    .catch { [weak self] error in
+                        // API 실패 시 되돌리기
+                        print("❤️ [Keep 토글 실패] \(error)")
+                        guard let self else { return .empty() }
+                        DispatchQueue.main.async {
+                            let reverted = !self.isKeep
+                            self.isKeepOverride = reverted
+                            self.keepCountOverride = self.keepCount + (reverted ? 1 : -1)
+                        }
+                        return .empty()
+                    }
             }
             .observe(on: MainScheduler.instance)
             .subscribe(onNext: { [weak self] status in
-                self?.isKeepOverride = status
+                guard let self else { return }
+                self.isKeepOverride = status
+                // 알림 발송 → 목록 화면 동기화
+                NotificationCenter.default.post(
+                    name: .activityKeepDidChange,
+                    object: self,
+                    userInfo: [
+                        "activityId": self.activityId,
+                        "isKeep": status,
+                        "keepCount": self.keepCount
+                    ]
+                )
             })
             .disposed(by: disposeBag)
     }

@@ -9,6 +9,8 @@ struct KeepView: View {
 
     let viewModel: KeepViewModel
 
+    @Environment(KeepCoordinator.self) private var coordinator
+
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -18,7 +20,6 @@ struct KeepView: View {
                     .padding(.bottom, 20)
 
                 resultSection
-                    .padding(.horizontal, 20)
                     .padding(.bottom, 32)
             }
         }
@@ -82,12 +83,17 @@ private extension KeepView {
     var resultSection: some View {
         if viewModel.isLoading {
             skeletonList
+                .padding(.horizontal, 20)
         } else if viewModel.isEmpty {
             emptyView
+                .padding(.horizontal, 20)
         } else {
             switch viewModel.keepMode {
-            case .activity: activityList
-            case .post:     postList
+            case .activity:
+                activityList
+                    .padding(.horizontal, 20)
+            case .post:
+                postList
             }
         }
     }
@@ -98,9 +104,13 @@ private extension KeepView {
         VStack(spacing: 16) {
             ForEach(viewModel.keptActivities) { activity in
                 NavigationLink(value: KeepDestination.activityDetail(activity.id)) {
-                    ActivityListCardView(activity: activity)
+                    ActivityListCardView(
+                        activity: activity,
+                        onKeepTapped: { viewModel.toggleKeep(activityId: activity.id) }
+                    )
                 }
                 .buttonStyle(.plain)
+                .contentShape(Rectangle())
             }
         }
     }
@@ -108,12 +118,20 @@ private extension KeepView {
     // MARK: 게시글 좋아요 목록
 
     var postList: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 0) {
             ForEach(viewModel.likedPosts) { post in
-                // TODO: - 게시글 상세 화면 연결
-                SearchPostCardView(post: post)
+                PostCardView(
+                    post: post,
+                    onLikeTapped: { viewModel.toggleLike(postId: post.id) }
+                )
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    coordinator.path.append(KeepDestination.postDetail(post.id))
+                }
             }
         }
+        .background(Color.gray0)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
     // MARK: 상태 뷰
@@ -222,16 +240,19 @@ private let mockPosts: [PostSummary] = [
     NavigationStack {
         KeepView(viewModel: KeepViewModel(previewMode: .activity, activities: mockActivities))
     }
+    .environment(KeepCoordinator())
 }
 
 #Preview("게시글 좋아요 목록") {
     NavigationStack {
         KeepView(viewModel: KeepViewModel(previewMode: .post, posts: mockPosts))
     }
+    .environment(KeepCoordinator())
 }
 
 #Preview("빈 상태") {
     NavigationStack {
         KeepView(viewModel: KeepViewModel(previewMode: .activity))
     }
+    .environment(KeepCoordinator())
 }

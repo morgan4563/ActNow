@@ -11,6 +11,7 @@ import Kingfisher
 struct PostCardView: View {
 
     let post: PostSummary
+    var onLikeTapped: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -126,10 +127,17 @@ private extension PostCardView {
     }
 
     var heartButton: some View {
-        Image(systemName: post.isLike ? "heart.fill" : "heart")
-            .font(.system(size: 18))
-            .foregroundStyle(post.isLike ? Color.rosyPunch : .white)
-            .padding(10)
+        Button {
+            onLikeTapped?()
+        } label: {
+            Image(post.isLike ? .likeFill : .likeEmpty)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 24, height: 24)
+                .foregroundStyle(post.isLike ? Color.rosyPunch : .white)
+                .padding(10)
+        }
     }
 }
 

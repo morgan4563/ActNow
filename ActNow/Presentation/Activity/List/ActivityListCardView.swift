@@ -11,6 +11,7 @@ struct ActivityListCardView: View {
 
     let activity: ActivitySummary
     var description: String? = nil
+    var onKeepTapped: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -44,15 +45,20 @@ private extension ActivityListCardView {
             }
     }
 
-    // 추천 카드와 동일한 스타일
     var keepIndicator: some View {
-        Image(.likeEmpty)
-            .resizable()
-            .renderingMode(.template)
-            .scaledToFit()
-            .frame(width: 24, height: 24)
-            .foregroundStyle(.white)
-            .padding(10)
+        Button {
+            onKeepTapped?()
+        } label: {
+            Image(activity.isKeep ? .likeFill : .likeEmpty)
+                .resizable()
+                .renderingMode(.template)
+                .scaledToFit()
+                .frame(width: 24, height: 24)
+                .foregroundStyle(activity.isKeep ? Color.rosyPunch : .white)
+                .padding(10)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
     }
 
     // 추천 카드와 동일한 스타일

@@ -16,7 +16,7 @@ enum ActivityRouter: RouterType {
     /// 액티비티 상세 조회
     case fetchDetail(activityId: String)
     /// 액티비티 킵/킵 취소
-    case toggleKeep(activityId: String)
+    case toggleKeep(activityId: String, keepStatus: Bool)
     /// NEW 액티비티 목록 조회
     case fetchNewList(country: String?, category: String?)
     /// 액티비티 검색
@@ -34,7 +34,7 @@ enum ActivityRouter: RouterType {
         switch self {
         case .fetchList:                    return "/v1/activities"
         case .fetchDetail(let activityId):  return "/v1/activities/\(activityId)"
-        case .toggleKeep(let activityId):   return "/v1/activities/\(activityId)/keep"
+        case .toggleKeep(let activityId, _): return "/v1/activities/\(activityId)/keep"
         case .fetchNewList:                 return "/v1/activities/new"
         case .search:                       return "/v1/activities/search"
         case .fetchMyKeeps:                 return "/v1/activities/keeps/me"
@@ -62,7 +62,14 @@ enum ActivityRouter: RouterType {
         return headers
     }
 
-    var parameters: (any Encodable)? { nil }
+    var parameters: (any Encodable)? {
+        switch self {
+        case .toggleKeep(_, let keepStatus):
+            return ActivityKeepRequestBody(keep_status: keepStatus)
+        default:
+            return nil
+        }
+    }
 
     var queryItems: [URLQueryItem]? {
         switch self {

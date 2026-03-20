@@ -86,8 +86,8 @@ final class DefaultPostRepository: PostRepository {
 
     // MARK: - POST /v1/posts/{post_id}/like
 
-    func toggleLike(postId: String) -> Single<Bool> {
-        apiClient.request(PostRouter.toggleLike(postId: postId), type: PostLikeResponseDTO.self)
+    func toggleLike(postId: String, likeStatus: Bool) -> Single<Bool> {
+        apiClient.request(PostRouter.toggleLike(postId: postId, likeStatus: likeStatus), type: PostLikeResponseDTO.self)
             .map { $0.like_status }
     }
 

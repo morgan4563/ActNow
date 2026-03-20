@@ -100,7 +100,8 @@ private extension ActivityListView {
                     NavigationLink(value: HomeDestination.activityDetail(activity.id)) {
                         ActivityRecommendedCardView(
                             activity: activity,
-                            description: viewModel.activityDescriptions[activity.id]
+                            description: viewModel.activityDescriptions[activity.id],
+                            onKeepTapped: { viewModel.toggleKeep(activityId: activity.id) }
                         )
                     }
                     .buttonStyle(.plain)
@@ -147,7 +148,8 @@ private extension ActivityListView {
                             NavigationLink(value: HomeDestination.activityDetail(activity.id)) {
                                 ActivityListCardView(
                                     activity: activity,
-                                    description: viewModel.activityDescriptions[activity.id]
+                                    description: viewModel.activityDescriptions[activity.id],
+                                    onKeepTapped: { viewModel.toggleKeep(activityId: activity.id) }
                                 )
                             }
                             .buttonStyle(.plain)
