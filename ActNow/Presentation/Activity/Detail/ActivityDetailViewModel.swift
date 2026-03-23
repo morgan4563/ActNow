@@ -29,6 +29,9 @@ final class ActivityDetailViewModel {
     var isKeep: Bool { isKeepOverride ?? activity?.isKeep ?? false }
     var keepCount: Int { keepCountOverride ?? activity?.keepCount ?? 0 }
 
+    /// 채팅방 생성 결과 (View에서 navigation에 사용)
+    var chatDestination: (roomId: String, opponentNick: String, opponentProfileImage: String?)? = nil
+
     // MARK: - Private
 
     private let fetchTrigger = PublishSubject<Void>()
@@ -37,6 +40,7 @@ final class ActivityDetailViewModel {
     private let activityId: String
     private let fetchDetailUseCase: FetchActivityDetailUseCase
     private let activityRepository: ActivityRepository
+    private let chatRepository: ChatRepository
     private let disposeBag = DisposeBag()
 
     // MARK: - Init
@@ -44,11 +48,13 @@ final class ActivityDetailViewModel {
     init(
         activityId: String,
         fetchDetailUseCase: FetchActivityDetailUseCase = DefaultFetchActivityDetailUseCase(),
-        activityRepository: ActivityRepository = DefaultActivityRepository()
+        activityRepository: ActivityRepository = DefaultActivityRepository(),
+        chatRepository: ChatRepository = DefaultChatRepository()
     ) {
         self.activityId = activityId
         self.fetchDetailUseCase = fetchDetailUseCase
         self.activityRepository = activityRepository
+        self.chatRepository = chatRepository
         bind()
     }
 
@@ -73,6 +79,36 @@ final class ActivityDetailViewModel {
 
     func selectTime(_ time: String) {
         selectedTime = time
+    }
+
+    /// 채팅방 생성(조회) — 액티비티 생성자와 1:1 채팅
+    func openChat() {
+        guard let creator = activity?.creator else { return }
+        chatRepository.createRoom(opponentId: creator.id)
+            .observe(on: MainScheduler.instance)
+            .subscribe(
+                onSuccess: { [weak self] room in
+                    guard let self else { return }
+                    // participants에서 상대방 찾기, 못 찾으면 creator 정보 사용
+                    let myId = TokenStorage.shared.userId
+                    let opponent = room.participants.first(where: { $0.id != myId })
+                        ?? UserSummary(
+                            id: creator.id,
+                            nick: creator.nick,
+                            profileImage: creator.profileImage,
+                            introduction: creator.introduction
+                        )
+                    self.chatDestination = (
+                        roomId: room.id,
+                        opponentNick: opponent.nick,
+                        opponentProfileImage: opponent.profileImage
+                    )
+                },
+                onFailure: { [weak self] error in
+                    self?.errorMessage = error.localizedDescription
+                }
+            )
+            .disposed(by: disposeBag)
     }
 
     // MARK: - Helpers

@@ -49,6 +49,7 @@ final class DefaultUserRepository: UserRepository {
             .do(onSuccess: { response in
                 TokenStorage.shared.accessToken = response.accessToken
                 TokenStorage.shared.refreshToken = response.refreshToken
+                TokenStorage.shared.userId = response.user_id
             })
             .map { $0.toDomain() }
     }
@@ -69,6 +70,7 @@ final class DefaultUserRepository: UserRepository {
             .do(onSuccess: { response in
                 TokenStorage.shared.accessToken = response.accessToken
                 TokenStorage.shared.refreshToken = response.refreshToken
+                TokenStorage.shared.userId = response.user_id
             })
             .map { $0.toDomain() }
     }
@@ -87,6 +89,7 @@ final class DefaultUserRepository: UserRepository {
             .do(onSuccess: { response in
                 TokenStorage.shared.accessToken = response.accessToken
                 TokenStorage.shared.refreshToken = response.refreshToken
+                TokenStorage.shared.userId = response.user_id
             })
             .map { $0.toDomain() }
     }
@@ -105,6 +108,7 @@ final class DefaultUserRepository: UserRepository {
             .do(onSuccess: { response in
                 TokenStorage.shared.accessToken = response.accessToken
                 TokenStorage.shared.refreshToken = response.refreshToken
+                TokenStorage.shared.userId = response.user_id
             })
             .map { $0.toDomain() }
     }

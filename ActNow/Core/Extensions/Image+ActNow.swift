@@ -34,6 +34,7 @@ enum ActNowImage: String {
     case camera         = "Property 1=Camera"
     case sort           = "Property 1=Sort"
     case setting        = "Property 1=Setting"
+    case message        = "Property 1=Message"
 
     // MARK: Flag
     case korea          = "Property 1=Korea"

@@ -15,6 +15,7 @@
 		9239939E2F5EBA3300CCFC41 /* SocketIO in Frameworks */ = {isa = PBXBuildFile; productRef = 9239939D2F5EBA3300CCFC41 /* SocketIO */; };
 		923993A12F5EBA8A00CCFC41 /* KakaoSDKAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 923993A02F5EBA8A00CCFC41 /* KakaoSDKAuth */; };
 		9239A4EE2F6A982F00CCFC41 /* iamport-ios in Frameworks */ = {isa = PBXBuildFile; productRef = 9239A4ED2F6A982F00CCFC41 /* iamport-ios */; };
+		92C5E10D2F70F76D00FCB8BF /* RealmSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 92C5E10C2F70F76D00FCB8BF /* RealmSwift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -48,6 +49,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				92C5E10D2F70F76D00FCB8BF /* RealmSwift in Frameworks */,
 				9239939B2F5EBA0800CCFC41 /* Kingfisher in Frameworks */,
 				923993982F5EB9E800CCFC41 /* Alamofire in Frameworks */,
 				923993952F5EB9D500CCFC41 /* RxSwift in Frameworks */,
@@ -105,6 +107,7 @@
 				9239939D2F5EBA3300CCFC41 /* SocketIO */,
 				923993A02F5EBA8A00CCFC41 /* KakaoSDKAuth */,
 				9239A4ED2F6A982F00CCFC41 /* iamport-ios */,
+				92C5E10C2F70F76D00FCB8BF /* RealmSwift */,
 			);
 			productName = ActNow;
 			productReference = 923992C02F5EAA0A00CCFC41 /* ActNow.app */;
@@ -141,6 +144,7 @@
 				9239939C2F5EBA3300CCFC41 /* XCRemoteSwiftPackageReference "socket" */,
 				9239939F2F5EBA8A00CCFC41 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */,
 				9239A4EC2F6A982F00CCFC41 /* XCRemoteSwiftPackageReference "iamport-ios" */,
+				92C5E10B2F70F76D00FCB8BF /* XCRemoteSwiftPackageReference "realm-swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 923992C12F5EAA0A00CCFC41 /* Products */;
@@ -433,6 +437,14 @@
 				minimumVersion = 1.4.7;
 			};
 		};
+		92C5E10B2F70F76D00FCB8BF /* XCRemoteSwiftPackageReference "realm-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/realm/realm-swift";
+			requirement = {
+				branch = community;
+				kind = branch;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -470,6 +482,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 9239A4EC2F6A982F00CCFC41 /* XCRemoteSwiftPackageReference "iamport-ios" */;
 			productName = "iamport-ios";
+		};
+		92C5E10C2F70F76D00FCB8BF /* RealmSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 92C5E10B2F70F76D00FCB8BF /* XCRemoteSwiftPackageReference "realm-swift" */;
+			productName = RealmSwift;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

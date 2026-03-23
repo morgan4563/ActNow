@@ -18,6 +18,7 @@ final class TokenStorage {
     private enum Key: String {
         case accessToken
         case refreshToken
+        case userId
     }
 
     private init() {}
@@ -46,10 +47,22 @@ final class TokenStorage {
         }
     }
 
-    /// 로그아웃 시 모든 토큰 삭제
+    var userId: String? {
+        get { read(key: .userId) }
+        set {
+            if let newValue {
+                save(key: .userId, value: newValue)
+            } else {
+                delete(key: .userId)
+            }
+        }
+    }
+
+    /// 로그아웃 시 모든 토큰 및 유저 정보 삭제
     func clearAll() {
         delete(key: .accessToken)
         delete(key: .refreshToken)
+        delete(key: .userId)
     }
 
     // MARK: - Keychain CRUD

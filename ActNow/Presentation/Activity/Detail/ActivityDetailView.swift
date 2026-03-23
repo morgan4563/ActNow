@@ -14,6 +14,8 @@ struct ActivityDetailView: View {
     @Environment(\.dismiss) private var dismiss
     let viewModel: ActivityDetailViewModel
     @State private var currentPage: Int = 0
+    @State private var showChatRoom: Bool = false
+    @State private var chatRoomViewModel: ChatRoomViewModel?
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -30,6 +32,27 @@ struct ActivityDetailView: View {
         .toolbar(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
         .onAppear { viewModel.onAppear() }
+        .onChange(of: viewModel.chatDestination?.roomId) { _, newValue in
+            if let dest = viewModel.chatDestination {
+                chatRoomViewModel = ChatRoomViewModel(
+                    roomId: dest.roomId,
+                    opponentNick: dest.opponentNick,
+                    opponentProfileImage: dest.opponentProfileImage
+                )
+                showChatRoom = true
+            }
+        }
+        .onChange(of: showChatRoom) { _, newValue in
+            if !newValue {
+                viewModel.chatDestination = nil
+                chatRoomViewModel = nil
+            }
+        }
+        .navigationDestination(isPresented: $showChatRoom) {
+            if let vm = chatRoomViewModel {
+                ChatRoomView(viewModel: vm)
+            }
+        }
     }
 }
 
@@ -159,7 +182,7 @@ private extension ActivityDetailView {
             .allowsHitTesting(false)
         }
         .overlay(alignment: .topLeading) { backButton }
-        .overlay(alignment: .topTrailing) { keepButton }
+        .overlay(alignment: .topTrailing) { topTrailingButtons }
     }
 
     var backButton: some View {
@@ -177,16 +200,28 @@ private extension ActivityDetailView {
         .padding(.leading, 20)
     }
 
-    var keepButton: some View {
-        Button { viewModel.toggleKeep() } label: {
-            Image(viewModel.isKeep ? .likeFill : .likeEmpty)
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 22, height: 22)
-                .foregroundStyle(viewModel.isKeep ? Color.rosyPunch : .white)
-                .padding(10)
-                .background(.black.opacity(0.35), in: Circle())
+    var topTrailingButtons: some View {
+        VStack(spacing: 12) {
+            Button { viewModel.toggleKeep() } label: {
+                Image(viewModel.isKeep ? .likeFill : .likeEmpty)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 22, height: 22)
+                    .foregroundStyle(viewModel.isKeep ? Color.rosyPunch : .white)
+                    .padding(10)
+                    .background(.black.opacity(0.35), in: Circle())
+            }
+
+            Button {
+                viewModel.openChat()
+            } label: {
+                Image(systemName: "bubble.left")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 42, height: 42)
+                    .background(.black.opacity(0.35), in: Circle())
+            }
         }
         .padding(.top, 56)
         .padding(.trailing, 20)

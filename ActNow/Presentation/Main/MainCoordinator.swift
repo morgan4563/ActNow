@@ -13,6 +13,7 @@ import Observation
 enum MainTab: Int, Hashable, CaseIterable {
     case home
     case video
+    case chat
     case keep
     case profile
 
@@ -20,6 +21,7 @@ enum MainTab: Int, Hashable, CaseIterable {
         switch self {
         case .home:     return "홈"
         case .video:    return "쇼츠"
+        case .chat:     return "채팅"
         case .keep:     return "찜"
         case .profile:  return "프로필"
         }
@@ -29,6 +31,7 @@ enum MainTab: Int, Hashable, CaseIterable {
         switch self {
         case .home:     return "house.fill"
         case .video:    return "play.square"
+        case .chat:     return "bubble.left"
         case .keep:     return "heart.fill"
         case .profile:  return "person.fill"
         }
@@ -61,6 +64,10 @@ struct MainCoordinatorView: View {
             VideoCoordinatorView()
                 .tabItem { Label(MainTab.video.title, systemImage: MainTab.video.icon) }
                 .tag(MainTab.video)
+
+            ChatListCoordinatorView()
+                .tabItem { Label(MainTab.chat.title, systemImage: MainTab.chat.icon) }
+                .tag(MainTab.chat)
 
             KeepCoordinatorView()
                 .tabItem { Label(MainTab.keep.title, systemImage: MainTab.keep.icon) }
