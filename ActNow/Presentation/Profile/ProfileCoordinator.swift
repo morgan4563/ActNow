@@ -6,11 +6,25 @@
 import SwiftUI
 import Observation
 
+// MARK: - Destination
+
+enum ProfileDestination: Hashable {
+    case settings
+}
+
+// MARK: - Coordinator
+
 @Observable
 final class ProfileCoordinator {
     var path             = NavigationPath()
     let profileViewModel = ProfileViewModel()
+
+    func pushSettings() {
+        path.append(ProfileDestination.settings)
+    }
 }
+
+// MARK: - CoordinatorView
 
 struct ProfileCoordinatorView: View {
 
@@ -19,6 +33,12 @@ struct ProfileCoordinatorView: View {
     var body: some View {
         NavigationStack(path: $coordinator.path) {
             ProfileView(viewModel: coordinator.profileViewModel)
+                .navigationDestination(for: ProfileDestination.self) { destination in
+                    switch destination {
+                    case .settings:
+                        SettingsView(viewModel: SettingsViewModel())
+                    }
+                }
         }
         .environment(coordinator)
     }

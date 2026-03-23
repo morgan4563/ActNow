@@ -16,7 +16,7 @@ enum VideoRouter: RouterType {
     /// 스트리밍 URL 조회
     case fetchStreamUrl(videoId: String)
     /// 비디오 좋아요/좋아요 취소
-    case toggleLike(videoId: String)
+    case toggleLike(videoId: String, likeStatus: Bool)
 
     // MARK: - RouterType
 
@@ -28,7 +28,7 @@ enum VideoRouter: RouterType {
             return "/v1/videos"
         case .fetchStreamUrl(let videoId):
             return "/v1/videos/\(videoId)/stream"
-        case .toggleLike(let videoId):
+        case .toggleLike(let videoId, _):
             return "/v1/videos/\(videoId)/like"
         }
     }
@@ -52,7 +52,14 @@ enum VideoRouter: RouterType {
         return headers
     }
 
-    var parameters: (any Encodable)? { nil }
+    var parameters: (any Encodable)? {
+        switch self {
+        case .toggleLike(_, let likeStatus):
+            return VideoLikeRequestBody(like_status: likeStatus)
+        default:
+            return nil
+        }
+    }
 
     var queryItems: [URLQueryItem]? {
         switch self {

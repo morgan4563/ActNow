@@ -9,6 +9,7 @@ import Kingfisher
 struct ProfileView: View {
 
     let viewModel: ProfileViewModel
+    @Environment(ProfileCoordinator.self) private var coordinator
 
     var body: some View {
         ScrollView {
@@ -42,7 +43,7 @@ private extension ProfileView {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    // TODO: - 설정 화면 이동
+                    coordinator.pushSettings()
                 } label: {
                     Image(.setting)
                         .renderingMode(.template)

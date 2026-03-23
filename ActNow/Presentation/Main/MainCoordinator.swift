@@ -12,25 +12,25 @@ import Observation
 
 enum MainTab: Int, Hashable, CaseIterable {
     case home
+    case video
     case keep
     case profile
-    case settings
 
     var title: String {
         switch self {
         case .home:     return "홈"
+        case .video:    return "쇼츠"
         case .keep:     return "찜"
         case .profile:  return "프로필"
-        case .settings: return "설정"
         }
     }
 
     var icon: String {
         switch self {
         case .home:     return "house.fill"
+        case .video:    return "play.square"
         case .keep:     return "heart.fill"
         case .profile:  return "person.fill"
-        case .settings: return "gearshape.fill"
         }
     }
 }
@@ -58,6 +58,10 @@ struct MainCoordinatorView: View {
                 .tabItem { Label(MainTab.home.title, systemImage: MainTab.home.icon) }
                 .tag(MainTab.home)
 
+            VideoCoordinatorView()
+                .tabItem { Label(MainTab.video.title, systemImage: MainTab.video.icon) }
+                .tag(MainTab.video)
+
             KeepCoordinatorView()
                 .tabItem { Label(MainTab.keep.title, systemImage: MainTab.keep.icon) }
                 .tag(MainTab.keep)
@@ -65,10 +69,6 @@ struct MainCoordinatorView: View {
             ProfileCoordinatorView()
                 .tabItem { Label(MainTab.profile.title, systemImage: MainTab.profile.icon) }
                 .tag(MainTab.profile)
-
-            SettingsCoordinatorView()
-                .tabItem { Label(MainTab.settings.title, systemImage: MainTab.settings.icon) }
-                .tag(MainTab.settings)
         }
         .tint(Color.blackSeafoam)
         .environment(coordinator)

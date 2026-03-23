@@ -14,4 +14,11 @@ extension String {
     var absoluteImageURL: String {
         hasPrefix("http") ? self : BaseURL.activityURL + "/v1" + self
     }
+
+    /// 스트리밍 URL 상대 경로("/videos/stream/...")를 절대 URL로 변환
+    /// - HLS .m3u8 URL에 토큰이 이미 포함되어 있어 별도 인증 헤더 불필요
+    /// - 이미지와 동일하게 /v1 prefix 필요
+    var absoluteStreamURL: String {
+        hasPrefix("http") ? self : BaseURL.activityURL + "/v1" + self
+    }
 }

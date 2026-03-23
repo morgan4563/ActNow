@@ -41,12 +41,12 @@ struct VideoResponseDTO: Decodable {
 
 struct VideoListResponseDTO: Decodable {
     let data: [VideoResponseDTO]
-    let next_cursor: String
+    let next_cursor: String?
 
     func toDomain() -> VideoList {
         VideoList(
             data: data.map { $0.toDomain() },
-            nextCursor: next_cursor
+            nextCursor: next_cursor ?? ""
         )
     }
 }
@@ -58,7 +58,7 @@ struct StreamQualityDTO: Decodable {
     let url: String
 
     func toDomain() -> StreamQuality {
-        StreamQuality(quality: quality, url: url)
+        StreamQuality(quality: quality, url: url.absoluteStreamURL)
     }
 }
 
@@ -87,7 +87,7 @@ struct StreamUrlResponseDTO: Decodable {
     func toDomain() -> StreamInfo {
         StreamInfo(
             videoId: video_id,
-            streamUrl: stream_url,
+            streamUrl: stream_url.absoluteStreamURL,
             qualities: qualities.map { $0.toDomain() },
             subtitles: subtitles.map { $0.toDomain() }
         )
@@ -95,6 +95,10 @@ struct StreamUrlResponseDTO: Decodable {
 }
 
 // MARK: - POST /v1/videos/{video_id}/like (비디오 좋아요/취소)
+
+struct VideoLikeRequestBody: Encodable {
+    let like_status: Bool
+}
 
 struct VideoLikeResponseDTO: Decodable {
     let like_status: Bool

@@ -17,8 +17,8 @@ struct Video: Identifiable {
     let thumbnailUrl: String
     let availableQualities: [String]
     let viewCount: Int
-    let likeCount: Int
-    let isLiked: Bool
+    var likeCount: Int
+    var isLiked: Bool
     let createdAt: String
 }
 

@@ -38,9 +38,9 @@ final class DefaultVideoRepository: VideoRepository {
 
     // MARK: - POST /v1/videos/{video_id}/like
 
-    func toggleLike(videoId: String) -> Single<Bool> {
+    func toggleLike(videoId: String, likeStatus: Bool) -> Single<Bool> {
         apiClient.request(
-            VideoRouter.toggleLike(videoId: videoId),
+            VideoRouter.toggleLike(videoId: videoId, likeStatus: likeStatus),
             type: VideoLikeResponseDTO.self
         )
         .map { $0.like_status }

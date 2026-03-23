@@ -14,5 +14,5 @@ import RxSwift
 protocol VideoRepository {
     func fetchList(next: String?, limit: Int?) -> Single<VideoList>
     func fetchStreamUrl(videoId: String) -> Single<StreamInfo>
-    func toggleLike(videoId: String) -> Single<Bool>
+    func toggleLike(videoId: String, likeStatus: Bool) -> Single<Bool>
 }

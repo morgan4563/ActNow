@@ -1,0 +1,325 @@
+//
+//  VideoShortsView.swift
+//  ActNow
+//
+
+import SwiftUI
+import AVKit
+import Kingfisher
+
+struct VideoShortsView: View {
+
+    let viewModel: VideoShortsViewModel
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+
+            if viewModel.isLoading && viewModel.videos.isEmpty {
+                loadingView
+            } else if viewModel.videos.isEmpty {
+                emptyView
+            } else {
+                shortsPageView
+            }
+        }
+        .toolbar { navigationItems }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .onAppear { viewModel.onAppear() }
+    }
+}
+
+// MARK: - Navigation
+
+private extension VideoShortsView {
+
+    var navigationItems: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            Text("SHORTS")
+                .font(.paperlogy(.black, size: 22))
+                .foregroundStyle(Color.gray0)
+        }
+    }
+}
+
+// MARK: - Shorts Pager
+
+private extension VideoShortsView {
+
+    var shortsPageView: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            LazyVStack(spacing: 0) {
+                ForEach(Array(viewModel.videos.enumerated()), id: \.element.id) { index, video in
+                    VideoShortsItemView(
+                        video: video,
+                        streamUrl: viewModel.streamUrl(for: video.id),
+                        isActive: viewModel.currentIndex == index,
+                        onLikeTapped: { viewModel.toggleLike(videoId: video.id) }
+                    )
+                    .containerRelativeFrame(.vertical)
+                    .id(index)
+                    .onAppear { viewModel.loadMoreIfNeeded(currentVideo: video) }
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.paging)
+        .scrollPosition(id: Binding<Int?>(
+            get: { viewModel.currentIndex },
+            set: { if let id = $0 { viewModel.currentIndex = id } }
+        ))
+        .padding(.bottom, 8)
+        .ignoresSafeArea(edges: .top)
+    }
+}
+
+// MARK: - Loading / Empty
+
+private extension VideoShortsView {
+
+    var loadingView: some View {
+        VStack(spacing: 16) {
+            ProgressView()
+                .tint(Color.gray0)
+                .scaleEffect(1.2)
+            Text("영상을 불러오는 중...")
+                .font(.pretendard(.medium, size: 15))
+                .foregroundStyle(Color.gray45)
+        }
+    }
+
+    var emptyView: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "play.slash")
+                .font(.system(size: 44))
+                .foregroundStyle(Color.gray45)
+            Text("아직 등록된 영상이 없어요.")
+                .font(.pretendard(.medium, size: 15))
+                .foregroundStyle(Color.gray60)
+        }
+    }
+}
+
+// MARK: - AVPlayer UIViewRepresentable (시스템 컨트롤 없이 재생)
+
+struct PlayerView: UIViewRepresentable {
+    let player: AVPlayer
+
+    func makeUIView(context: Context) -> UIView {
+        let view = PlayerUIView(player: player)
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {}
+
+    private class PlayerUIView: UIView {
+        private let playerLayer = AVPlayerLayer()
+
+        init(player: AVPlayer) {
+            super.init(frame: .zero)
+            playerLayer.player = player
+            playerLayer.videoGravity = .resizeAspectFill
+            layer.addSublayer(playerLayer)
+        }
+
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            playerLayer.frame = bounds
+        }
+    }
+}
+
+// MARK: - Single Shorts Item
+
+struct VideoShortsItemView: View {
+
+    let video: Video
+    let streamUrl: URL?
+    let isActive: Bool
+    let onLikeTapped: () -> Void
+
+    @State private var player: AVPlayer?
+    @State private var loopObserver: NSObjectProtocol?
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                Color.black
+
+                // 썸네일 (스트리밍 로드 전 배경)
+                if player == nil,
+                   let url = URL(string: video.thumbnailUrl.absoluteImageURL) {
+                    KFImage(url)
+                        .requestModifier(authImageModifier)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
+                }
+
+                // HLS 영상 플레이어 (시스템 컨트롤 없음)
+                if let player {
+                    PlayerView(player: player)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                }
+
+                // 오버레이 (하단 정보 + 우측 버튼)
+                videoOverlay
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .onChange(of: streamUrl) { _, newUrl in
+            guard newUrl != nil else { return }
+            setupPlayer(url: newUrl)
+        }
+        .onChange(of: isActive) { _, active in
+            if active {
+                if player == nil, let streamUrl {
+                    setupPlayer(url: streamUrl)
+                } else {
+                    player?.seek(to: .zero)
+                    player?.play()
+                }
+            } else {
+                player?.pause()
+            }
+        }
+        .onAppear {
+            if let streamUrl, player == nil {
+                setupPlayer(url: streamUrl)
+            } else if isActive {
+                player?.play()
+            }
+        }
+        .onDisappear {
+            cleanupPlayer()
+        }
+    }
+
+    // MARK: - Player Lifecycle
+
+    private func setupPlayer(url: URL?) {
+        guard let url else { return }
+        cleanupPlayer()
+
+        let item = AVPlayerItem(url: url)
+        let avPlayer = AVPlayer(playerItem: item)
+        avPlayer.isMuted = false
+
+        // 반복 재생
+        loopObserver = NotificationCenter.default.addObserver(
+            forName: .AVPlayerItemDidPlayToEndTime,
+            object: item,
+            queue: .main
+        ) { _ in
+            avPlayer.seek(to: .zero)
+            avPlayer.play()
+        }
+
+        player = avPlayer
+        if isActive {
+            avPlayer.play()
+        }
+    }
+
+    private func cleanupPlayer() {
+        player?.pause()
+        if let observer = loopObserver {
+            NotificationCenter.default.removeObserver(observer)
+            loopObserver = nil
+        }
+        player = nil
+    }
+}
+
+// MARK: - Overlay
+
+private extension VideoShortsItemView {
+
+    var videoOverlay: some View {
+        ZStack(alignment: .bottom) {
+            // 하단 그라데이션
+            LinearGradient(
+                colors: [.clear, .black.opacity(0.7)],
+                startPoint: .center,
+                endPoint: .bottom
+            )
+
+            HStack(alignment: .bottom, spacing: 0) {
+                // 좌측: 비디오 정보
+                videoInfoSection
+                    .padding(.leading, 16)
+
+                Spacer()
+
+                // 우측: 액션 버튼
+                actionButtons
+                    .padding(.trailing, 16)
+            }
+            .padding(.bottom, 16)
+        }
+    }
+
+    var videoInfoSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(video.title)
+                .font(.pretendard(.bold, size: 16))
+                .foregroundStyle(Color.gray0)
+                .lineLimit(2)
+
+            if !video.description.isEmpty {
+                Text(video.description)
+                    .font(.pretendard(.regular, size: 13))
+                    .foregroundStyle(Color.gray0.opacity(0.8))
+                    .lineLimit(2)
+            }
+        }
+        .frame(maxWidth: 260, alignment: .leading)
+    }
+
+    var actionButtons: some View {
+        VStack(spacing: 20) {
+            // 좋아요
+            Button {
+                onLikeTapped()
+            } label: {
+                VStack(spacing: 4) {
+                    Image(video.isLiked ? .likeFill : .likeEmpty)
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 28, height: 28)
+                        .foregroundStyle(video.isLiked ? Color.rosyPunch : Color.gray0)
+
+                    Text(formattedCount(video.likeCount))
+                        .font(.pretendard(.semiBold, size: 12))
+                        .foregroundStyle(Color.gray0)
+                }
+            }
+            .buttonStyle(.plain)
+
+            // 조회수
+            VStack(spacing: 4) {
+                Image(systemName: "eye.fill")
+                    .font(.system(size: 24))
+                    .foregroundStyle(Color.gray0)
+
+                Text(formattedCount(video.viewCount))
+                    .font(.pretendard(.semiBold, size: 12))
+                    .foregroundStyle(Color.gray0)
+            }
+        }
+    }
+
+    func formattedCount(_ count: Int) -> String {
+        if count >= 10000 {
+            return String(format: "%.1f만", Double(count) / 10000)
+        } else if count >= 1000 {
+            return String(format: "%.1f천", Double(count) / 1000)
+        }
+        return "\(count)"
+    }
+}

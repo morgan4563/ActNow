@@ -1,0 +1,29 @@
+//
+//  VideoCoordinator.swift
+//  ActNow
+//
+
+import SwiftUI
+import Observation
+
+// MARK: - Coordinator
+
+@Observable
+final class VideoCoordinator {
+    var path = NavigationPath()
+    let videoShortsViewModel = VideoShortsViewModel()
+}
+
+// MARK: - CoordinatorView
+
+struct VideoCoordinatorView: View {
+
+    @State private var coordinator = VideoCoordinator()
+
+    var body: some View {
+        NavigationStack(path: $coordinator.path) {
+            VideoShortsView(viewModel: coordinator.videoShortsViewModel)
+        }
+        .environment(coordinator)
+    }
+}
