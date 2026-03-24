@@ -41,5 +41,10 @@ struct ProfileCoordinatorView: View {
                 }
         }
         .environment(coordinator)
+        .onChange(of: coordinator.path.count) { _, newCount in
+            mainCoordinator.isTabBarHidden = newCount > 0
+        }
     }
+
+    @Environment(MainCoordinator.self) private var mainCoordinator
 }

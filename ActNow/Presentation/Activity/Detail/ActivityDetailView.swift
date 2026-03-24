@@ -12,6 +12,7 @@ import MapKit
 struct ActivityDetailView: View {
 
     @Environment(\.dismiss) private var dismiss
+
     let viewModel: ActivityDetailViewModel
     @State private var currentPage: Int = 0
     @State private var showChatRoom: Bool = false
@@ -30,8 +31,9 @@ struct ActivityDetailView: View {
         }
         .ignoresSafeArea(edges: .top)
         .toolbar(.hidden, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
-        .onAppear { viewModel.onAppear() }
+        .onAppear {
+            viewModel.onAppear()
+        }
         .onChange(of: viewModel.chatDestination?.roomId) { _, newValue in
             if let dest = viewModel.chatDestination {
                 chatRoomViewModel = ChatRoomViewModel(

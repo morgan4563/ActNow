@@ -26,16 +26,6 @@ enum MainTab: Int, Hashable, CaseIterable {
         case .profile:  return "프로필"
         }
     }
-
-    var icon: String {
-        switch self {
-        case .home:     return "house.fill"
-        case .video:    return "play.square"
-        case .chat:     return "bubble.left"
-        case .keep:     return "heart.fill"
-        case .profile:  return "person.fill"
-        }
-    }
 }
 
 // MARK: - Coordinator
@@ -44,6 +34,7 @@ enum MainTab: Int, Hashable, CaseIterable {
 final class MainCoordinator {
 
     var selectedTab: MainTab = .home
+    var isTabBarHidden: Bool = false
 
     private(set) var homeCoordinator = HomeCoordinator()
 }
@@ -55,30 +46,112 @@ struct MainCoordinatorView: View {
     @State private var coordinator = MainCoordinator()
 
     var body: some View {
-        TabView(selection: $coordinator.selectedTab) {
+        tabContent
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !coordinator.isTabBarHidden {
+                    customTabBar
+                }
+            }
+            .environment(coordinator)
+    }
 
+    // MARK: - 탭 콘텐츠
+
+    @ViewBuilder
+    private var tabContent: some View {
+        switch coordinator.selectedTab {
+        case .home:
             HomeCoordinatorView(coordinator: coordinator.homeCoordinator)
-                .tabItem { Label(MainTab.home.title, systemImage: MainTab.home.icon) }
-                .tag(MainTab.home)
-
+        case .video:
             VideoCoordinatorView()
-                .tabItem { Label(MainTab.video.title, systemImage: MainTab.video.icon) }
-                .tag(MainTab.video)
-
+        case .chat:
             ChatListCoordinatorView()
-                .tabItem { Label(MainTab.chat.title, systemImage: MainTab.chat.icon) }
-                .tag(MainTab.chat)
-
+        case .keep:
             KeepCoordinatorView()
-                .tabItem { Label(MainTab.keep.title, systemImage: MainTab.keep.icon) }
-                .tag(MainTab.keep)
-
+        case .profile:
             ProfileCoordinatorView()
-                .tabItem { Label(MainTab.profile.title, systemImage: MainTab.profile.icon) }
-                .tag(MainTab.profile)
         }
-        .tint(Color.blackSeafoam)
-        .environment(coordinator)
+    }
+
+    // MARK: - 커스텀 탭바
+
+    private var isVideoTab: Bool { coordinator.selectedTab == .video }
+
+    private var customTabBar: some View {
+        HStack(spacing: 0) {
+            ForEach(MainTab.allCases, id: \.self) { tab in
+                tabBarButton(tab: tab)
+            }
+        }
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .background(
+            UnevenRoundedRectangle(
+                topLeadingRadius: 20,
+                bottomLeadingRadius: 0,
+                bottomTrailingRadius: 0,
+                topTrailingRadius: 20
+            )
+            .fill(isVideoTab ? Color.black.opacity(0.85) : Color.gray0)
+            .shadow(color: isVideoTab ? .clear : .black.opacity(0.08), radius: 12, x: 0, y: -4)
+            .ignoresSafeArea(edges: .bottom)
+        )
+    }
+
+    private func tabBarButton(tab: MainTab) -> some View {
+        let isSelected = coordinator.selectedTab == tab
+
+        return Button {
+            coordinator.selectedTab = tab
+        } label: {
+            tabIcon(tab: tab, isSelected: isSelected)
+                .frame(width: 28, height: 28)
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func iconColor(isSelected: Bool) -> Color {
+        if isVideoTab {
+            return isSelected ? .white : .white.opacity(0.45)
+        }
+        return isSelected ? Color.gray90 : Color.gray45
+    }
+
+    @ViewBuilder
+    private func tabIcon(tab: MainTab, isSelected: Bool) -> some View {
+        switch tab {
+        case .home:
+            Image(isSelected ? .homeFill : .homeEmpty)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(iconColor(isSelected: isSelected))
+
+        case .video:
+            Image(systemName: isSelected ? "play.square.fill" : "play.square")
+                .font(.system(size: 25, weight: .regular))
+                .foregroundStyle(iconColor(isSelected: isSelected))
+
+        case .chat:
+            Image(systemName: isSelected ? "bubble.left.fill" : "bubble.left")
+                .font(.system(size: 22, weight: .medium))
+                .foregroundStyle(iconColor(isSelected: isSelected))
+
+        case .keep:
+            Image(isSelected ? .likeFill : .likeEmpty)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 32, height: 32)
+                .foregroundStyle(iconColor(isSelected: isSelected))
+
+        case .profile:
+            Image(isSelected ? .profileFill : .profileEmpty)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(iconColor(isSelected: isSelected))
+        }
     }
 }
 

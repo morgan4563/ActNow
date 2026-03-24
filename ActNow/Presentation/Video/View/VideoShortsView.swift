@@ -12,9 +12,7 @@ struct VideoShortsView: View {
     let viewModel: VideoShortsViewModel
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-
+        Group {
             if viewModel.isLoading && viewModel.videos.isEmpty {
                 loadingView
             } else if viewModel.videos.isEmpty {
@@ -23,6 +21,8 @@ struct VideoShortsView: View {
                 shortsPageView
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black.ignoresSafeArea())
         .toolbar { navigationItems }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
@@ -69,7 +69,6 @@ private extension VideoShortsView {
             get: { viewModel.currentIndex },
             set: { if let id = $0 { viewModel.currentIndex = id } }
         ))
-        .padding(.bottom, 8)
         .ignoresSafeArea(edges: .top)
     }
 }
@@ -243,41 +242,42 @@ private extension VideoShortsItemView {
         ZStack(alignment: .bottom) {
             // 하단 그라데이션
             LinearGradient(
-                colors: [.clear, .black.opacity(0.7)],
-                startPoint: .center,
+                colors: [.clear, .black.opacity(0.6)],
+                startPoint: UnitPoint(x: 0.5, y: 0.55),
                 endPoint: .bottom
             )
 
-            HStack(alignment: .bottom, spacing: 0) {
-                // 좌측: 비디오 정보
-                videoInfoSection
-                    .padding(.leading, 16)
-
+            VStack(alignment: .leading, spacing: 0) {
                 Spacer()
 
-                // 우측: 액션 버튼
-                actionButtons
-                    .padding(.trailing, 16)
-            }
-            .padding(.bottom, 16)
-        }
-    }
+                // 우측 액션 버튼 (좋아요 + 조회수)
+                HStack {
+                    Spacer()
+                    actionButtons
+                }
+                .padding(.trailing, 16)
+                .padding(.bottom, 20)
 
-    var videoInfoSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(video.title)
-                .font(.pretendard(.bold, size: 16))
-                .foregroundStyle(Color.gray0)
-                .lineLimit(2)
-
-            if !video.description.isEmpty {
-                Text(video.description)
-                    .font(.pretendard(.regular, size: 13))
-                    .foregroundStyle(Color.gray0.opacity(0.8))
+                // 제목
+                Text(video.title)
+                    .font(.pretendard(.bold, size: 15))
+                    .foregroundStyle(Color.gray0)
                     .lineLimit(2)
+                    .padding(.horizontal, 16)
+
+                // 설명
+                if !video.description.isEmpty {
+                    Text(video.description)
+                        .font(.pretendard(.regular, size: 13))
+                        .foregroundStyle(Color.gray0.opacity(0.7))
+                        .lineLimit(1)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 4)
+                }
+
+                Spacer().frame(height: 12)
             }
         }
-        .frame(maxWidth: 260, alignment: .leading)
     }
 
     var actionButtons: some View {
@@ -316,9 +316,9 @@ private extension VideoShortsItemView {
 
     func formattedCount(_ count: Int) -> String {
         if count >= 10000 {
-            return String(format: "%.1f만", Double(count) / 10000)
+            return String(format: "%.1fK", Double(count) / 1000)
         } else if count >= 1000 {
-            return String(format: "%.1f천", Double(count) / 1000)
+            return String(format: "%.1fK", Double(count) / 1000)
         }
         return "\(count)"
     }

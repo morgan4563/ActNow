@@ -9,6 +9,7 @@ struct SearchView: View {
 
     let viewModel: SearchViewModel
 
+
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -30,7 +31,6 @@ struct SearchView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Color.gray15, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
     }
 }
 

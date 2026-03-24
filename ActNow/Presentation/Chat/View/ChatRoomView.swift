@@ -13,6 +13,7 @@ struct ChatRoomView: View {
 
     @Bindable var viewModel: ChatRoomViewModel
     @Environment(\.dismiss) private var dismiss
+
     @State private var selectedPhotos: [PhotosPickerItem] = []
     @State private var showPhotoPicker = false
 
@@ -24,7 +25,6 @@ struct ChatRoomView: View {
             messageInputBar
         }
         .navigationBarHidden(true)
-        .toolbar(.hidden, for: .tabBar)
         .photosPicker(
             isPresented: $showPhotoPicker,
             selection: $selectedPhotos,
@@ -38,8 +38,12 @@ struct ChatRoomView: View {
                 selectedPhotos = []
             }
         }
-        .onAppear { viewModel.onAppear() }
-        .onDisappear { viewModel.onDisappear() }
+        .onAppear {
+            viewModel.onAppear()
+        }
+        .onDisappear {
+            viewModel.onDisappear()
+        }
     }
 
     // MARK: - 커스텀 네비게이션 바

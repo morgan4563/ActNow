@@ -10,6 +10,7 @@ struct PostDetailView: View {
 
     let viewModel: PostDetailViewModel
 
+
     @State private var imageIndex: Int = 0
     @FocusState private var isInputFocused: Bool
 
@@ -33,8 +34,9 @@ struct PostDetailView: View {
         .toolbar { navigationTitle }
         .toolbarBackground(Color.gray15, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
-        .onAppear { viewModel.onAppear() }
+        .onAppear {
+            viewModel.onAppear()
+        }
     }
 }
 

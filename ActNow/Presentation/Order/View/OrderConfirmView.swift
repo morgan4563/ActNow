@@ -10,6 +10,7 @@ struct OrderConfirmView: View {
 
     let viewModel: OrderViewModel
 
+
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -27,7 +28,6 @@ struct OrderConfirmView: View {
         .toolbar { navigationTitle }
         .toolbarBackground(Color.gray0, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom, spacing: 0) { payButton }
         // iamport V1 — fullScreenCover 없이 기존 NavigationStack nav 재사용
         // 0×0 오버레이로 뷰 계층에 embed → navigationController 상속
