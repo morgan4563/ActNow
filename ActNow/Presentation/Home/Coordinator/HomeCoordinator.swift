@@ -16,6 +16,7 @@ enum HomeDestination: Hashable {
     case search                                          // 검색 화면
     case postDetail(String)                              // postId
     case orderConfirm(String, String, String)            // activityId, selectedDate, selectedTime
+    case eventWebView(String)                            // payload value (URL path)
 }
 
 // MARK: - Coordinator
@@ -76,6 +77,10 @@ final class HomeCoordinator {
         path.append(HomeDestination.search)
     }
 
+    func pushEventWebView(urlPath: String) {
+        path.append(HomeDestination.eventWebView(urlPath))
+    }
+
     func pushPostDetail(postId: String) {
         path.append(HomeDestination.postDetail(postId))
     }
@@ -115,6 +120,8 @@ struct HomeCoordinatorView: View {
                             selectedDate: date,
                             selectedTime: time
                         ))
+                    case .eventWebView(let urlPath):
+                        EventWebView(urlPath: urlPath)
                     }
                 }
         }

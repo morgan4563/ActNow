@@ -9,6 +9,7 @@ import Kingfisher
 struct BannerCarouselView: View {
 
     let banners: [Banner]
+    var onBannerTapped: ((Banner) -> Void)? = nil
 
     @State private var currentIndex = 0
 
@@ -17,19 +18,24 @@ struct BannerCarouselView: View {
     var body: some View {
         TabView(selection: $currentIndex) {
             ForEach(Array(banners.enumerated()), id: \.offset) { index, banner in
-                KFImage(URL(string: banner.imageUrl.absoluteImageURL))
-                    .requestModifier(authImageModifier)
-                    .placeholder {
-                        Color.lightSeafoam
-                            .frame(maxWidth: .infinity)
-                            .frame(height: bannerHeight)
-                    }
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: bannerHeight)
-                    .clipped()
-                    .tag(index)
+                Button {
+                    onBannerTapped?(banner)
+                } label: {
+                    KFImage(URL(string: banner.imageUrl.absoluteImageURL))
+                        .requestModifier(authImageModifier)
+                        .placeholder {
+                            Color.lightSeafoam
+                                .frame(maxWidth: .infinity)
+                                .frame(height: bannerHeight)
+                        }
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: bannerHeight)
+                        .clipped()
+                }
+                .buttonStyle(.plain)
+                .tag(index)
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))

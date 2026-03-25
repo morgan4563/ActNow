@@ -7,6 +7,7 @@ import SwiftUI
 
 struct ActivityListView: View {
 
+    @Environment(HomeCoordinator.self) private var coordinator
     let viewModel: ActivityListViewModel
 
     var body: some View {
@@ -17,7 +18,11 @@ struct ActivityListView: View {
                 if viewModel.banners.isEmpty {
                     BannerCarouselSkeletonView()
                 } else {
-                    BannerCarouselView(banners: viewModel.banners)
+                    BannerCarouselView(banners: viewModel.banners) { banner in
+                        if banner.payload.type == "WEBVIEW" {
+                            coordinator.pushEventWebView(urlPath: banner.payload.value)
+                        }
+                    }
                 }
 
                 // MARK: - 추천 액티비티 (가로 스크롤)
