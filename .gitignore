@@ -65,6 +65,7 @@ xcuserdata/
 
 # Secret
 ActNow/Secret/
+Secrets.xcconfig
 
 # Firebase
 ActNow/GoogleService-Info.plist

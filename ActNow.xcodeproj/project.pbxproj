@@ -16,7 +16,23 @@
 		923993A12F5EBA8A00CCFC41 /* KakaoSDKAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 923993A02F5EBA8A00CCFC41 /* KakaoSDKAuth */; };
 		9239A4EE2F6A982F00CCFC41 /* iamport-ios in Frameworks */ = {isa = PBXBuildFile; productRef = 9239A4ED2F6A982F00CCFC41 /* iamport-ios */; };
 		92C5E10D2F70F76D00FCB8BF /* RealmSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 92C5E10C2F70F76D00FCB8BF /* RealmSwift */; };
+		92F3B94F2F73C6B700CCD7AA /* KakaoSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 92F3B94E2F73C6B700CCD7AA /* KakaoSDK */; };
+		92F3BB172F754A2000CCD7AA /* RealmSwift in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 92C5E10C2F70F76D00FCB8BF /* RealmSwift */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		92F3BB182F754A2000CCD7AA /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				92F3BB172F754A2000CCD7AA /* RealmSwift in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		923992C02F5EAA0A00CCFC41 /* ActNow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ActNow.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -57,6 +73,7 @@
 				923993932F5EB9D500CCFC41 /* RxCocoa in Frameworks */,
 				923993A12F5EBA8A00CCFC41 /* KakaoSDKAuth in Frameworks */,
 				9239A4EE2F6A982F00CCFC41 /* iamport-ios in Frameworks */,
+				92F3B94F2F73C6B700CCD7AA /* KakaoSDK in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -90,6 +107,7 @@
 				923992BC2F5EAA0A00CCFC41 /* Sources */,
 				923992BD2F5EAA0A00CCFC41 /* Frameworks */,
 				923992BE2F5EAA0A00CCFC41 /* Resources */,
+				92F3BB182F754A2000CCD7AA /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -108,6 +126,7 @@
 				923993A02F5EBA8A00CCFC41 /* KakaoSDKAuth */,
 				9239A4ED2F6A982F00CCFC41 /* iamport-ios */,
 				92C5E10C2F70F76D00FCB8BF /* RealmSwift */,
+				92F3B94E2F73C6B700CCD7AA /* KakaoSDK */,
 			);
 			productName = ActNow;
 			productReference = 923992C02F5EAA0A00CCFC41 /* ActNow.app */;
@@ -180,6 +199,8 @@
 /* Begin XCBuildConfiguration section */
 		923992C92F5EAA0B00CCFC41 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 923992C22F5EAA0A00CCFC41 /* ActNow */;
+			baseConfigurationReferenceRelativePath = Secret/Secrets.xcconfig;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -243,6 +264,8 @@
 		};
 		923992CA2F5EAA0B00CCFC41 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 923992C22F5EAA0A00CCFC41 /* ActNow */;
+			baseConfigurationReferenceRelativePath = Secret/Secrets.xcconfig;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -299,6 +322,8 @@
 		};
 		923992CC2F5EAA0B00CCFC41 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 923992C22F5EAA0A00CCFC41 /* ActNow */;
+			baseConfigurationReferenceRelativePath = Secret/Secrets.xcconfig;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -333,6 +358,8 @@
 		};
 		923992CD2F5EAA0B00CCFC41 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 923992C22F5EAA0A00CCFC41 /* ActNow */;
+			baseConfigurationReferenceRelativePath = Secret/Secrets.xcconfig;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -487,6 +514,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 92C5E10B2F70F76D00FCB8BF /* XCRemoteSwiftPackageReference "realm-swift" */;
 			productName = RealmSwift;
+		};
+		92F3B94E2F73C6B700CCD7AA /* KakaoSDK */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9239939F2F5EBA8A00CCFC41 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */;
+			productName = KakaoSDK;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -7,11 +7,17 @@
 
 import SwiftUI
 import iamport_ios
+import KakaoSDKCommon
+import KakaoSDKAuth
 
 @main
 struct ActNowApp: App {
 
     @State private var appCoordinator = AppCoordinator()
+
+    init() {
+        KakaoSDK.initSDK(appKey: SecretKey.kakaoNativeAppKey)
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -23,8 +29,12 @@ struct ActNowApp: App {
                     AuthCoordinatorView(onLoginSuccess: { appCoordinator.didLogin() })
                 }
             }
-            // 카카오페이 토스 등 외부 앱 복귀 시 iamport V1에 URL 전달 (필수)
             .onOpenURL { url in
+                // 카카오톡 앱에서 복귀 시 URL 처리
+                if AuthApi.isKakaoTalkLoginUrl(url) {
+                    _ = AuthController.handleOpenUrl(url: url)
+                }
+                // 카카오페이 토스 등 외부 앱 복귀 시 iamport V1에 URL 전달
                 Iamport.shared.receivedURL(url)
             }
         }

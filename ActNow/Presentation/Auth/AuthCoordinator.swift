@@ -23,11 +23,15 @@ final class AuthCoordinator {
 
     /// Coordinator가 ViewModel을 소유 — body 재렌더링 시 재생성 방지
     let loginViewModel: LoginViewModel
+    let signUpViewModel: SignUpViewModel
 
     init(onLoginSuccess: @escaping () -> Void) {
         loginViewModel = LoginViewModel(
             userRepository: DefaultUserRepository(),
             onLoginSuccess: onLoginSuccess
+        )
+        signUpViewModel = SignUpViewModel(
+            onSignUpSuccess: {}
         )
     }
 
@@ -57,8 +61,7 @@ struct AuthCoordinatorView: View {
                 .navigationDestination(for: AuthDestination.self) { destination in
                     switch destination {
                     case .signUp:
-                        // TODO: SignUpView()
-                        Text("회원가입 화면")
+                        SignUpView(viewModel: coordinator.signUpViewModel)
                     }
                 }
         }

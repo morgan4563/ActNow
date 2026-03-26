@@ -14,21 +14,28 @@ struct LoginView: View {
     @Environment(AuthCoordinator.self) private var authCoordinator
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                logoSection
-                    .padding(.top, 60)
+        ZStack {
+            backgroundGradient
 
-                formSection
-                    .padding(.top, 48)
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    logoSection
+                        .padding(.top, 80)
 
-                socialLoginSection
-                    .padding(.top, 32)
-                    .padding(.bottom, 40)
+                    subtitleSection
+                        .padding(.top, 12)
+
+                    formSection
+                        .padding(.top, 48)
+
+                    socialLoginSection
+                        .padding(.top, 36)
+                        .padding(.bottom, 40)
+                }
+                .padding(.horizontal, 28)
             }
-            .padding(.horizontal, 24)
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .navigationBarHidden(true)
         .alert(
             "로그인 실패",
@@ -44,26 +51,49 @@ struct LoginView: View {
     }
 }
 
+// MARK: - Background
+
+private extension LoginView {
+
+    var backgroundGradient: some View {
+        LinearGradient(
+            colors: [
+                Color.lightSeafoam.opacity(0.3),
+                Color.gray0,
+                Color.gray0
+            ],
+            startPoint: .top,
+            endPoint: .center
+        )
+        .ignoresSafeArea()
+    }
+}
+
 // MARK: - Logo
 
 private extension LoginView {
 
     var logoSection: some View {
-        VStack(spacing: 16) {
-            RoundedRectangle(cornerRadius: 28)
-                .fill(Color.lightSeafoam)
-                .frame(width: 120, height: 120)
-                .overlay {
-                    // TODO: 앱 이미지로 교체
-                    Image(systemName: "figure.skiing.downhill")
-                        .font(.system(size: 52))
-                        .foregroundStyle(Color.blackSeafoam)
-                }
+        VStack(spacing: 20) {
+            // 앱 아이콘
+            Image("app-logo")
+                .resizable()
+                .scaledToFill()
+                .frame(width: 100, height: 100)
+                .clipShape(RoundedRectangle(cornerRadius: 24))
+                .shadow(color: Color.deepSeafoam.opacity(0.3), radius: 12, x: 0, y: 6)
 
-            Text("ActNow")
-                .font(.system(size: 28, weight: .bold))
+            // 앱 이름
+            Text("ACT NOW")
+                .font(.paperlogy(.black, size: 32))
                 .foregroundStyle(Color.blackSeafoam)
         }
+    }
+
+    var subtitleSection: some View {
+        Text("지금, 새로운 액티비티를 시작하세요")
+            .font(.pretendard(.medium, size: 15))
+            .foregroundStyle(Color.gray60)
     }
 }
 
@@ -72,10 +102,11 @@ private extension LoginView {
 private extension LoginView {
 
     var formSection: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 16) {
             emailField
             passwordField
             loginButton
+                .padding(.top, 4)
             signUpButton
         }
     }
@@ -83,29 +114,30 @@ private extension LoginView {
     var emailField: some View {
         HStack(spacing: 12) {
             Image(systemName: "envelope")
+                .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(Color.deepSeafoam)
                 .frame(width: 20)
 
             TextField("이메일", text: $viewModel.email)
+                .font(.pretendard(.regular, size: 15))
                 .keyboardType(.emailAddress)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
         }
         .padding(.horizontal, 16)
         .frame(height: 52)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.lightSeafoam.opacity(0.4))
-        )
+        .background(Color.gray0)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
         .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.deepSeafoam.opacity(0.5), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color.gray30, lineWidth: 1)
         }
     }
 
     var passwordField: some View {
         HStack(spacing: 12) {
             Image(systemName: "lock")
+                .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(Color.deepSeafoam)
                 .frame(width: 20)
 
@@ -116,6 +148,7 @@ private extension LoginView {
                     SecureField("비밀번호", text: $viewModel.password)
                 }
             }
+            .font(.pretendard(.regular, size: 15))
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
 
@@ -123,18 +156,17 @@ private extension LoginView {
                 viewModel.isPasswordVisible.toggle()
             } label: {
                 Image(systemName: viewModel.isPasswordVisible ? "eye.slash" : "eye")
-                    .foregroundStyle(Color.deepSeafoam)
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.gray60)
             }
         }
         .padding(.horizontal, 16)
         .frame(height: 52)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.lightSeafoam.opacity(0.4))
-        )
+        .background(Color.gray0)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
         .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.deepSeafoam.opacity(0.5), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color.gray30, lineWidth: 1)
         }
     }
 
@@ -146,34 +178,38 @@ private extension LoginView {
                         .tint(.white)
                 } else {
                     Text("로그인")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.pretendard(.bold, size: 16))
                         .foregroundStyle(.white)
                 }
             }
             .frame(maxWidth: .infinity)
             .frame(height: 52)
             .background(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: 14)
                     .fill(
                         viewModel.isLoginEnabled
                             ? Color.blackSeafoam
-                            : Color.deepSeafoam.opacity(0.5)
+                            : Color.gray45
                     )
             )
-            .animation(.easeInOut(duration: 0.15), value: viewModel.isLoginEnabled)
+            .animation(.easeInOut(duration: 0.2), value: viewModel.isLoginEnabled)
         }
         .disabled(!viewModel.isLoginEnabled || viewModel.isLoading)
-        .padding(.top, 8)
     }
 
     var signUpButton: some View {
-        Button {
-            authCoordinator.pushSignUp()
-        } label: {
-            Text("회원가입")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(Color.blackSeafoam)
-                .underline()
+        HStack(spacing: 4) {
+            Text("계정이 없으신가요?")
+                .font(.pretendard(.regular, size: 13))
+                .foregroundStyle(Color.gray60)
+
+            Button {
+                authCoordinator.pushSignUp()
+            } label: {
+                Text("회원가입")
+                    .font(.pretendard(.semiBold, size: 13))
+                    .foregroundStyle(Color.blackSeafoam)
+            }
         }
         .padding(.top, 4)
     }
@@ -185,46 +221,47 @@ private extension LoginView {
 
     var socialLoginSection: some View {
         VStack(spacing: 14) {
-            divider
+            orDivider
             kakaoLoginButton
             appleLoginButton
         }
     }
 
-    var divider: some View {
-        HStack(spacing: 12) {
+    var orDivider: some View {
+        HStack(spacing: 14) {
             Rectangle()
-                .fill(Color.gray.opacity(0.25))
-                .frame(height: 1)
+                .fill(Color.gray30)
+                .frame(height: 0.5)
 
             Text("또는")
-                .font(.system(size: 13))
-                .foregroundStyle(.gray)
+                .font(.pretendard(.regular, size: 12))
+                .foregroundStyle(Color.gray60)
                 .fixedSize()
 
             Rectangle()
-                .fill(Color.gray.opacity(0.25))
-                .frame(height: 1)
+                .fill(Color.gray30)
+                .frame(height: 0.5)
         }
+        .padding(.bottom, 4)
     }
 
     var kakaoLoginButton: some View {
         Button {
-            // TODO: Kakao Login
+            viewModel.kakaoLogin()
         } label: {
             HStack(spacing: 8) {
-                // TODO: 카카오 공식 로고 이미지로 교체
                 Image(systemName: "message.fill")
+                    .font(.system(size: 16))
                     .foregroundStyle(Color(hex: "3A1D1D"))
 
                 Text("카카오로 계속하기")
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.pretendard(.semiBold, size: 15))
                     .foregroundStyle(Color(hex: "3A1D1D"))
             }
             .frame(maxWidth: .infinity)
             .frame(height: 52)
             .background(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: 14)
                     .fill(Color(hex: "FEE500"))
             )
         }
@@ -232,21 +269,22 @@ private extension LoginView {
 
     var appleLoginButton: some View {
         Button {
-            // TODO: Apple Login
+            viewModel.appleLogin()
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "apple.logo")
+                    .font(.system(size: 18))
                     .foregroundStyle(.white)
 
                 Text("Apple로 계속하기")
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.pretendard(.semiBold, size: 15))
                     .foregroundStyle(.white)
             }
             .frame(maxWidth: .infinity)
             .frame(height: 52)
             .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(.black)
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(Color.gray90)
             )
         }
     }
