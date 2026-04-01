@@ -21,8 +21,13 @@ struct VideoCoordinatorView: View {
     @State private var coordinator = VideoCoordinator()
 
     var body: some View {
-        NavigationStack(path: $coordinator.path) {
-            VideoShortsView(viewModel: coordinator.videoShortsViewModel)
+        GeometryReader { geo in
+            NavigationStack(path: $coordinator.path) {
+                VideoShortsView(
+                    viewModel: coordinator.videoShortsViewModel,
+                    availableHeight: geo.size.height
+                )
+            }
         }
         .environment(coordinator)
     }

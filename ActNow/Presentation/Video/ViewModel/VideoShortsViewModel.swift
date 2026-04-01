@@ -15,6 +15,8 @@ final class VideoShortsViewModel {
     private(set) var streamUrls: [String: String] = [:]   // videoId → HLS stream URL
     var errorMessage: String?
 
+    var isLastPage: Bool { !videos.isEmpty && nextCursor.isEmpty }
+
     /// 현재 보고 있는 비디오 인덱스
     var currentIndex: Int = 0 {
         didSet {

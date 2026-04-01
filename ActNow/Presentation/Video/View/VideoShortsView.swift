@@ -10,9 +10,15 @@ import Kingfisher
 struct VideoShortsView: View {
 
     let viewModel: VideoShortsViewModel
+    let availableHeight: CGFloat
+
+    private let headerHeight: CGFloat = 40
+    private var itemHeight: CGFloat { availableHeight - headerHeight }
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
+            customHeader
+
             if viewModel.isLoading && viewModel.videos.isEmpty {
                 loadingView
             } else if viewModel.videos.isEmpty {
@@ -23,23 +29,22 @@ struct VideoShortsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.ignoresSafeArea())
-        .toolbar { navigationItems }
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbar(.hidden, for: .navigationBar)
         .onAppear { viewModel.onAppear() }
     }
 }
 
-// MARK: - Navigation
+// MARK: - Custom Header
 
 private extension VideoShortsView {
 
-    var navigationItems: some ToolbarContent {
-        ToolbarItem(placement: .principal) {
-            Text("SHORTS")
-                .font(.paperlogy(.black, size: 22))
-                .foregroundStyle(Color.gray0)
-        }
+    var customHeader: some View {
+        Text("SHORTS")
+            .font(.paperlogy(.black, size: 22))
+            .foregroundStyle(Color.gray0)
+            .frame(maxWidth: .infinity, alignment: .center)
+            .frame(height: headerHeight)
+            .background(Color.black)
     }
 }
 
@@ -57,19 +62,48 @@ private extension VideoShortsView {
                         isActive: viewModel.currentIndex == index,
                         onLikeTapped: { viewModel.toggleLike(videoId: video.id) }
                     )
-                    .containerRelativeFrame(.vertical)
+                    .frame(height: itemHeight)
                     .id(index)
                     .onAppear { viewModel.loadMoreIfNeeded(currentVideo: video) }
+                }
+
+                if viewModel.isLastPage {
+                    endOfVideosView
+                        .frame(height: itemHeight)
+                        .id("end")
                 }
             }
             .scrollTargetLayout()
         }
-        .scrollTargetBehavior(.paging)
+        .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
         .scrollPosition(id: Binding<Int?>(
             get: { viewModel.currentIndex },
             set: { if let id = $0 { viewModel.currentIndex = id } }
         ))
-        .ignoresSafeArea(edges: .top)
+        .clipped()
+    }
+}
+
+// MARK: - End of Videos
+
+private extension VideoShortsView {
+
+    var endOfVideosView: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "checkmark.circle")
+                .font(.system(size: 48, weight: .light))
+                .foregroundStyle(Color.gray45)
+
+            Text("모든 영상을 다 봤어요")
+                .font(.pretendard(.semiBold, size: 16))
+                .foregroundStyle(Color.gray0)
+
+            Text("새로운 영상을 기다려주세요")
+                .font(.pretendard(.regular, size: 13))
+                .foregroundStyle(Color.gray45)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black)
     }
 }
 

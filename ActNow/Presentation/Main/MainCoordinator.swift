@@ -87,12 +87,12 @@ struct MainCoordinatorView: View {
         .padding(.bottom, 8)
         .background(
             UnevenRoundedRectangle(
-                topLeadingRadius: 20,
+                topLeadingRadius: isVideoTab ? 0 : 20,
                 bottomLeadingRadius: 0,
                 bottomTrailingRadius: 0,
-                topTrailingRadius: 20
+                topTrailingRadius: isVideoTab ? 0 : 20
             )
-            .fill(isVideoTab ? Color.black.opacity(0.85) : Color.gray0)
+            .fill(isVideoTab ? Color.black : Color.gray0)
             .shadow(color: isVideoTab ? .clear : .black.opacity(0.08), radius: 12, x: 0, y: -4)
             .ignoresSafeArea(edges: .bottom)
         )
