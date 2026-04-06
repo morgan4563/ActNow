@@ -50,6 +50,7 @@ final class DefaultUserRepository: UserRepository {
                 TokenStorage.shared.accessToken = response.accessToken
                 TokenStorage.shared.refreshToken = response.refreshToken
                 TokenStorage.shared.userId = response.user_id
+                TokenStorage.shared.nick = response.nick
             })
             .map { $0.toDomain() }
     }
@@ -71,6 +72,7 @@ final class DefaultUserRepository: UserRepository {
                 TokenStorage.shared.accessToken = response.accessToken
                 TokenStorage.shared.refreshToken = response.refreshToken
                 TokenStorage.shared.userId = response.user_id
+                TokenStorage.shared.nick = response.nick
             })
             .map { $0.toDomain() }
     }
@@ -90,6 +92,7 @@ final class DefaultUserRepository: UserRepository {
                 TokenStorage.shared.accessToken = response.accessToken
                 TokenStorage.shared.refreshToken = response.refreshToken
                 TokenStorage.shared.userId = response.user_id
+                TokenStorage.shared.nick = response.nick
             })
             .map { $0.toDomain() }
     }
@@ -109,6 +112,7 @@ final class DefaultUserRepository: UserRepository {
                 TokenStorage.shared.accessToken = response.accessToken
                 TokenStorage.shared.refreshToken = response.refreshToken
                 TokenStorage.shared.userId = response.user_id
+                TokenStorage.shared.nick = response.nick
             })
             .map { $0.toDomain() }
     }
@@ -133,6 +137,9 @@ final class DefaultUserRepository: UserRepository {
 
     func fetchMyProfile() -> Single<User> {
         apiClient.request(UserRouter.myProfile, type: MyProfileResponseDTO.self)
+            .do(onSuccess: { response in
+                TokenStorage.shared.nick = response.nick
+            })
             .map { $0.toDomain() }
     }
 
@@ -151,6 +158,9 @@ final class DefaultUserRepository: UserRepository {
             introduction: introduction
         )
         return apiClient.request(UserRouter.updateProfile(body: dto), type: MyProfileResponseDTO.self)
+            .do(onSuccess: { response in
+                TokenStorage.shared.nick = response.nick
+            })
             .map { $0.toDomain() }
     }
 

@@ -61,6 +61,7 @@ struct ChatListView: View {
                             let opponent = viewModel.opponent(in: room)
                             coordinator.pushChatRoom(
                                 roomId: room.id,
+                                opponentId: opponent?.id ?? "",
                                 opponentNick: opponent?.nick ?? "알 수 없음",
                                 opponentProfileImage: opponent?.profileImage
                             )

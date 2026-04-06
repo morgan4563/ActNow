@@ -15,6 +15,7 @@
 		9239939E2F5EBA3300CCFC41 /* SocketIO in Frameworks */ = {isa = PBXBuildFile; productRef = 9239939D2F5EBA3300CCFC41 /* SocketIO */; };
 		923993A12F5EBA8A00CCFC41 /* KakaoSDKAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 923993A02F5EBA8A00CCFC41 /* KakaoSDKAuth */; };
 		9239A4EE2F6A982F00CCFC41 /* iamport-ios in Frameworks */ = {isa = PBXBuildFile; productRef = 9239A4ED2F6A982F00CCFC41 /* iamport-ios */; };
+		9253A0342F7E51FA00AC50E9 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 9253A0332F7E51FA00AC50E9 /* FirebaseMessaging */; };
 		92C5E10D2F70F76D00FCB8BF /* RealmSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 92C5E10C2F70F76D00FCB8BF /* RealmSwift */; };
 		92F3B94F2F73C6B700CCD7AA /* KakaoSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 92F3B94E2F73C6B700CCD7AA /* KakaoSDK */; };
 		92F3BB172F754A2000CCD7AA /* RealmSwift in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 92C5E10C2F70F76D00FCB8BF /* RealmSwift */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
@@ -67,6 +68,7 @@
 			files = (
 				92C5E10D2F70F76D00FCB8BF /* RealmSwift in Frameworks */,
 				9239939B2F5EBA0800CCFC41 /* Kingfisher in Frameworks */,
+				9253A0342F7E51FA00AC50E9 /* FirebaseMessaging in Frameworks */,
 				923993982F5EB9E800CCFC41 /* Alamofire in Frameworks */,
 				923993952F5EB9D500CCFC41 /* RxSwift in Frameworks */,
 				9239939E2F5EBA3300CCFC41 /* SocketIO in Frameworks */,
@@ -127,6 +129,7 @@
 				9239A4ED2F6A982F00CCFC41 /* iamport-ios */,
 				92C5E10C2F70F76D00FCB8BF /* RealmSwift */,
 				92F3B94E2F73C6B700CCD7AA /* KakaoSDK */,
+				9253A0332F7E51FA00AC50E9 /* FirebaseMessaging */,
 			);
 			productName = ActNow;
 			productReference = 923992C02F5EAA0A00CCFC41 /* ActNow.app */;
@@ -164,6 +167,7 @@
 				9239939F2F5EBA8A00CCFC41 /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */,
 				9239A4EC2F6A982F00CCFC41 /* XCRemoteSwiftPackageReference "iamport-ios" */,
 				92C5E10B2F70F76D00FCB8BF /* XCRemoteSwiftPackageReference "realm-swift" */,
+				9253A0322F7E51FA00AC50E9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 923992C12F5EAA0A00CCFC41 /* Products */;
@@ -464,6 +468,14 @@
 				minimumVersion = 1.4.7;
 			};
 		};
+		9253A0322F7E51FA00AC50E9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.11.0;
+			};
+		};
 		92C5E10B2F70F76D00FCB8BF /* XCRemoteSwiftPackageReference "realm-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/realm/realm-swift";
@@ -509,6 +521,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 9239A4EC2F6A982F00CCFC41 /* XCRemoteSwiftPackageReference "iamport-ios" */;
 			productName = "iamport-ios";
+		};
+		9253A0332F7E51FA00AC50E9 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9253A0322F7E51FA00AC50E9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
 		};
 		92C5E10C2F70F76D00FCB8BF /* RealmSwift */ = {
 			isa = XCSwiftPackageProductDependency;

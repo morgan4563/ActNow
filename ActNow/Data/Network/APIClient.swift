@@ -99,6 +99,13 @@ final class APIClient {
             let req = self.session.request(router)
                 .validate(statusCode: 200..<300)
                 .responseData { response in
+                    // HTTP 상태코드가 2xx면 Alamofire 내부 결과와 무관하게 성공 처리
+                    // (retry 메커니즘과의 충돌로 200이 .failure로 오는 케이스 방어)
+                    if let statusCode = response.response?.statusCode,
+                       (200..<300).contains(statusCode) {
+                        single(.success(()))
+                        return
+                    }
                     switch response.result {
                     case .success:
                         single(.success(()))

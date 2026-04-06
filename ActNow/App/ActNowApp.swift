@@ -13,6 +13,7 @@ import KakaoSDKAuth
 @main
 struct ActNowApp: App {
 
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @State private var appCoordinator = AppCoordinator()
 
     init() {

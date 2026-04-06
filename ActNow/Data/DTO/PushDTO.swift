@@ -14,4 +14,5 @@ struct PushNotificationRequestDTO: Encodable {
     let title: String
     let subtitle: String?
     let body: String
+    let chatRoomId: String?
 }

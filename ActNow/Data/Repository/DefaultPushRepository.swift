@@ -22,13 +22,15 @@ final class DefaultPushRepository: PushRepository {
         userId: String,
         title: String,
         subtitle: String?,
-        body: String
+        body: String,
+        chatRoomId: String?
     ) -> Single<Void> {
         let dto = PushNotificationRequestDTO(
             user_id: userId,
             title: title,
             subtitle: subtitle,
-            body: body
+            body: body,
+            chatRoomId: chatRoomId
         )
         return apiClient.requestWithEmptyResponse(PushRouter.sendPush(body: dto))
     }

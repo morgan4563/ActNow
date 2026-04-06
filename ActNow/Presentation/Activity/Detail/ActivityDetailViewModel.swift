@@ -30,7 +30,7 @@ final class ActivityDetailViewModel {
     var keepCount: Int { keepCountOverride ?? activity?.keepCount ?? 0 }
 
     /// 채팅방 생성 결과 (View에서 navigation에 사용)
-    var chatDestination: (roomId: String, opponentNick: String, opponentProfileImage: String?)? = nil
+    var chatDestination: (roomId: String, opponentId: String, opponentNick: String, opponentProfileImage: String?)? = nil
 
     // MARK: - Private
 
@@ -100,6 +100,7 @@ final class ActivityDetailViewModel {
                         )
                     self.chatDestination = (
                         roomId: room.id,
+                        opponentId: opponent.id,
                         opponentNick: opponent.nick,
                         opponentProfileImage: opponent.profileImage
                     )

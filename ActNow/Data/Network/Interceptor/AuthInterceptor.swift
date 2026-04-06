@@ -192,4 +192,5 @@ final class AuthInterceptor: RequestInterceptor {
 
 extension Notification.Name {
     static let refreshTokenExpired = Notification.Name("refreshTokenExpired")
+    static let chatRoomDeeplink    = Notification.Name("chatRoomDeeplink")
 }

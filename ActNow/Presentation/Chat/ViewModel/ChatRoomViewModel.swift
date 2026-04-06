@@ -22,10 +22,12 @@ final class ChatRoomViewModel {
     var pendingImages: [Data] = []
 
     let roomId: String
+    let opponentId: String
     let opponentNick: String
     let opponentProfileImage: String?
 
-    var myUserId: String { TokenStorage.shared.userId ?? "" }
+    var myUserId: String  { TokenStorage.shared.userId ?? "" }
+    var myNick: String    { TokenStorage.shared.nick   ?? "누군가" }
 
     // MARK: - Private
 
@@ -34,23 +36,28 @@ final class ChatRoomViewModel {
     private let chatRepository: ChatRepository
     private let localStorage: ChatLocalStorage
     private let socketManager: SocketIOManager
+    private let pushRepository: PushRepository
 
     // MARK: - Init
 
     init(
         roomId: String,
+        opponentId: String,
         opponentNick: String,
         opponentProfileImage: String?,
         chatRepository: ChatRepository = DefaultChatRepository(),
         localStorage: ChatLocalStorage = .shared,
-        socketManager: SocketIOManager = .shared
+        socketManager: SocketIOManager = .shared,
+        pushRepository: PushRepository = DefaultPushRepository()
     ) {
         self.roomId = roomId
+        self.opponentId = opponentId
         self.opponentNick = opponentNick
         self.opponentProfileImage = opponentProfileImage
         self.chatRepository = chatRepository
         self.localStorage = localStorage
         self.socketManager = socketManager
+        self.pushRepository = pushRepository
         bind()
     }
 
@@ -118,6 +125,7 @@ final class ChatRoomViewModel {
                     self?.isSendingFiles = false
                     self?.localStorage.saveMessage(message)
                     self?.appendMessageIfNeeded(message)
+                    self?.sendPushNotification(body: message.content ?? "")
                 },
                 onFailure: { [weak self] error in
                     print("[ChatRoom] ❌ 메시지 전송 실패: \(error)")
@@ -231,6 +239,7 @@ final class ChatRoomViewModel {
                 case .next(let message):
                     self.localStorage.saveMessage(message)
                     self.appendMessageIfNeeded(message)
+                    self.sendPushNotification(body: message.content ?? "")
                 case .error(let error):
                     self.errorMessage = error.localizedDescription
                 default:
@@ -238,5 +247,24 @@ final class ChatRoomViewModel {
                 }
             })
             .disposed(by: disposeBag)
+    }
+
+    // MARK: - Push
+
+    /// 메시지 전송 후 상대방에게 푸시 알림 발송 (fire-and-forget)
+    private func sendPushNotification(body: String) {
+        print("[Push] 📤 전송 시도 → opponentId: '\(opponentId)', myNick: '\(myNick)', roomId: '\(roomId)'")
+        pushRepository.sendPush(
+            userId: opponentId,
+            title: myNick,
+            subtitle: nil,
+            body: body.isEmpty ? "파일을 보냈습니다." : body,
+            chatRoomId: roomId
+        )
+        .subscribe(
+            onSuccess: { _ in print("[Push] ✅ 푸시 전송 성공") },
+            onFailure: { error in print("[Push] ⚠️ 푸시 전송 실패 (무시): \(error)") }
+        )
+        .disposed(by: disposeBag)
     }
 }

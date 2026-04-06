@@ -38,6 +38,7 @@ struct ActivityDetailView: View {
             if let dest = viewModel.chatDestination {
                 chatRoomViewModel = ChatRoomViewModel(
                     roomId: dest.roomId,
+                    opponentId: dest.opponentId,
                     opponentNick: dest.opponentNick,
                     opponentProfileImage: dest.opponentProfileImage
                 )

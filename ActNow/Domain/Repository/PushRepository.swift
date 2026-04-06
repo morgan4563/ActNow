@@ -12,5 +12,5 @@ import RxSwift
 
 /// /v1/notifications 경로의 API
 protocol PushRepository {
-    func sendPush(userId: String, title: String, subtitle: String?, body: String) -> Single<Void>
+    func sendPush(userId: String, title: String, subtitle: String?, body: String, chatRoomId: String?) -> Single<Void>
 }

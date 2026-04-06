@@ -19,6 +19,7 @@ final class TokenStorage {
         case accessToken
         case refreshToken
         case userId
+        case nick
     }
 
     private init() {}
@@ -58,11 +59,23 @@ final class TokenStorage {
         }
     }
 
+    var nick: String? {
+        get { read(key: .nick) }
+        set {
+            if let newValue {
+                save(key: .nick, value: newValue)
+            } else {
+                delete(key: .nick)
+            }
+        }
+    }
+
     /// 로그아웃 시 모든 토큰 및 유저 정보 삭제
     func clearAll() {
         delete(key: .accessToken)
         delete(key: .refreshToken)
         delete(key: .userId)
+        delete(key: .nick)
     }
 
     // MARK: - Keychain CRUD

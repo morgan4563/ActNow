@@ -97,6 +97,10 @@ final class LoginViewModel {
 
     private var _appleLoginDelegate: AppleLoginDelegate?
 
+    private var fcmToken: String? {
+        UserDefaults.standard.string(forKey: "fcmToken")
+    }
+
     // MARK: - Bind
 
     private func bind() {
@@ -105,7 +109,7 @@ final class LoginViewModel {
             .flatMapLatest { [weak self] _ -> Observable<Event<LoginResult>> in
                 guard let self else { return .empty() }
                 return self.userRepository
-                    .login(email: self.email, password: self.password, deviceToken: nil)
+                    .login(email: self.email, password: self.password, deviceToken: self.fcmToken)
                     .asObservable()
                     .materialize()
             }
@@ -127,7 +131,7 @@ final class LoginViewModel {
             .flatMapLatest { [weak self] oauthToken -> Observable<Event<LoginResult>> in
                 guard let self else { return .empty() }
                 return self.userRepository
-                    .kakaoLogin(oauthToken: oauthToken, deviceToken: nil)
+                    .kakaoLogin(oauthToken: oauthToken, deviceToken: self.fcmToken)
                     .asObservable()
                     .materialize()
             }
@@ -149,7 +153,7 @@ final class LoginViewModel {
             .flatMapLatest { [weak self] idToken -> Observable<Event<LoginResult>> in
                 guard let self else { return .empty() }
                 return self.userRepository
-                    .appleLogin(idToken: idToken, deviceToken: nil)
+                    .appleLogin(idToken: idToken, deviceToken: self.fcmToken)
                     .asObservable()
                     .materialize()
             }
