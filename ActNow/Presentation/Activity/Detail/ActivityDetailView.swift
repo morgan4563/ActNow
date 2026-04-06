@@ -139,8 +139,7 @@ private extension ActivityDetailView {
             .frame(height: 230)
             .allowsHitTesting(false)
 
-            // 3. 타이틀 · 위치 · 포인트 오버레이
-            // allowsHitTesting(false): 텍스트는 터치 불필요, TabView 스와이프 방해 방지
+            // 3. 타이틀 · 위치 · 포인트 · 별점 오버레이
             VStack(alignment: .leading, spacing: 8) {
                 // 페이지 인디케이터 (중앙 정렬)
                 HStack {
@@ -148,15 +147,17 @@ private extension ActivityDetailView {
                     pageIndicator(count: max(activity.thumbnails.count, 1))
                     Spacer()
                 }
+                .allowsHitTesting(false)
 
                 // 타이틀
                 if let title = activity.title {
                     Text(title)
                         .font(.paperlogy(.black, size: 26))
                         .foregroundStyle(Color.gray90)
+                        .allowsHitTesting(false)
                 }
 
-                // 위치(gray60) + 포인트(gray90)
+                // 위치(gray60) + 포인트(gray90) + 별점
                 HStack(spacing: 12) {
                     if let country = activity.country {
                         Text(country)
@@ -177,12 +178,35 @@ private extension ActivityDetailView {
                                 .foregroundStyle(Color.gray90)
                         }
                     }
+
+                    if viewModel.totalReviewCount >= 0 {
+                        NavigationLink(value: HomeDestination.reviewList(viewModel.activityIdForReview)) {
+                            HStack(spacing: 4) {
+                                Image(.starFill)
+                                    .resizable()
+                                    .renderingMode(.template)
+                                    .scaledToFit()
+                                    .frame(width: 20, height: 20)
+                                    .foregroundStyle(Color.rosyPunch)
+                                Text(String(format: "%.1f", viewModel.averageRating))
+                                    .font(.pretendard(.bold, size: 16))
+                                    .foregroundStyle(Color.gray90)
+                                Text("(\(viewModel.totalReviewCount))")
+                                    .font(.pretendard(.regular, size: 16))
+                                    .foregroundStyle(Color.gray60)
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundStyle(Color.gray60)
+                            }
+                        }
+                    }
+
+                    Spacer()
                 }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .allowsHitTesting(false)
         }
         .overlay(alignment: .topLeading) { backButton }
         .overlay(alignment: .topTrailing) { topTrailingButtons }

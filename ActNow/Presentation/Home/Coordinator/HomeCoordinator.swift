@@ -17,6 +17,7 @@ enum HomeDestination: Hashable {
     case postDetail(String)                              // postId
     case orderConfirm(String, String, String)            // activityId, selectedDate, selectedTime
     case eventWebView(String)                            // payload value (URL path)
+    case reviewList(String)                              // activityId
 }
 
 // MARK: - Coordinator
@@ -38,6 +39,9 @@ final class HomeCoordinator {
 
     /// postId별 PostDetailViewModel 캐시
     private var postDetailCache: [String: PostDetailViewModel] = [:]
+
+    /// activityId별 ReviewListViewModel 캐시
+    private var reviewListCache: [String: ReviewListViewModel] = [:]
 
     func orderViewModel(activityId: String, selectedDate: String, selectedTime: String) -> OrderViewModel {
         guard let activity = activityDetailCache[activityId]?.activity else {
@@ -70,6 +74,13 @@ final class HomeCoordinator {
         if let cached = postDetailCache[postId] { return cached }
         let vm = PostDetailViewModel(postId: postId)
         postDetailCache[postId] = vm
+        return vm
+    }
+
+    func reviewListViewModel(for activityId: String) -> ReviewListViewModel {
+        if let cached = reviewListCache[activityId] { return cached }
+        let vm = ReviewListViewModel(activityId: activityId)
+        reviewListCache[activityId] = vm
         return vm
     }
 
@@ -122,6 +133,8 @@ struct HomeCoordinatorView: View {
                         ))
                     case .eventWebView(let urlPath):
                         EventWebView(urlPath: urlPath)
+                    case .reviewList(let activityId):
+                        ReviewListView(viewModel: coordinator.reviewListViewModel(for: activityId))
                     }
                 }
         }

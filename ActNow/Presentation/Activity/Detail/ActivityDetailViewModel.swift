@@ -29,6 +29,10 @@ final class ActivityDetailViewModel {
     var isKeep: Bool { isKeepOverride ?? activity?.isKeep ?? false }
     var keepCount: Int { keepCountOverride ?? activity?.keepCount ?? 0 }
 
+    /// 별점 요약
+    private(set) var averageRating: Double = 0
+    private(set) var totalReviewCount: Int = 0
+
     /// 채팅방 생성 결과 (View에서 navigation에 사용)
     var chatDestination: (roomId: String, opponentId: String, opponentNick: String, opponentProfileImage: String?)? = nil
 
@@ -41,6 +45,7 @@ final class ActivityDetailViewModel {
     private let fetchDetailUseCase: FetchActivityDetailUseCase
     private let activityRepository: ActivityRepository
     private let chatRepository: ChatRepository
+    private let reviewRepository: ReviewRepository
     private let disposeBag = DisposeBag()
 
     // MARK: - Init
@@ -49,12 +54,14 @@ final class ActivityDetailViewModel {
         activityId: String,
         fetchDetailUseCase: FetchActivityDetailUseCase = DefaultFetchActivityDetailUseCase(),
         activityRepository: ActivityRepository = DefaultActivityRepository(),
-        chatRepository: ChatRepository = DefaultChatRepository()
+        chatRepository: ChatRepository = DefaultChatRepository(),
+        reviewRepository: ReviewRepository = DefaultReviewRepository()
     ) {
         self.activityId = activityId
         self.fetchDetailUseCase = fetchDetailUseCase
         self.activityRepository = activityRepository
         self.chatRepository = chatRepository
+        self.reviewRepository = reviewRepository
         bind()
     }
 
@@ -114,6 +121,9 @@ final class ActivityDetailViewModel {
 
     // MARK: - Helpers
 
+    /// 리뷰 목록 이동용
+    var activityIdForReview: String { activityId }
+
     /// 날짜 + 시간 모두 선택 시 결제 진행 가능
     var canReserve: Bool { selectedDate != nil && selectedTime != nil }
 
@@ -122,6 +132,22 @@ final class ActivityDetailViewModel {
     }
 
     // MARK: - Private Helpers
+
+    private func fetchRatings() {
+        reviewRepository.fetchRatings(activityId: activityId)
+            .observe(on: MainScheduler.instance)
+            .subscribe(
+                onSuccess: { [weak self] ratings in
+                    guard let self else { return }
+                    let total = ratings.reduce(0) { $0 + $1.count }
+                    let sum = ratings.reduce(0) { $0 + $1.rating * $1.count }
+                    self.totalReviewCount = total
+                    self.averageRating = total > 0 ? Double(sum) / Double(total) : 0
+                },
+                onFailure: { _ in }
+            )
+            .disposed(by: disposeBag)
+    }
 
     private func reverseGeocode(latitude: Double, longitude: Double) {
         let location = CLLocation(latitude: latitude, longitude: longitude)
@@ -163,6 +189,7 @@ final class ActivityDetailViewModel {
                     latitude:  detail.geolocation.latitude,
                     longitude: detail.geolocation.longitude
                 )
+                fetchRatings()
             })
             .disposed(by: disposeBag)
 
