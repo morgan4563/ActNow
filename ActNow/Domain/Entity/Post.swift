@@ -116,8 +116,12 @@ struct PostSummaryPaginationList {
     let nextCursor: String
 }
 
-/// Like 상태 변경 알림 (Detail ↔ List 동기화)
+/// Post 관련 알림
 extension Notification.Name {
     /// userInfo: ["postId": String, "isLike": Bool, "likeCount": Int]
     static let postLikeDidChange = Notification.Name("postLikeDidChange")
+    /// 게시글 작성 완료 — PostListViewModel이 감지하여 reload
+    static let postDidCreate     = Notification.Name("postDidCreate")
+    /// 게시글 삭제 완료 — userInfo: ["postId": String]
+    static let postDidDelete     = Notification.Name("postDidDelete")
 }

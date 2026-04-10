@@ -53,10 +53,9 @@ struct HomeView: View {
                 // MARK: - 액티비티 포스트
                 PostListSectionView(
                     posts: viewModel.posts,
-                    sortType: viewModel.postSortType,
-                    onSortToggle: { viewModel.togglePostSort() },
                     onTapPost: { coordinator.pushPostDetail(postId: $0) },
-                    onLikeTapped: { viewModel.toggleLike(postId: $0) }
+                    onLikeTapped: { viewModel.toggleLike(postId: $0) },
+                    onViewAll: { coordinator.pushPostList() }
                 )
                 .padding(.bottom, 32)
                 .background(Color.gray0)

@@ -13,8 +13,10 @@ final class PostDetailViewModel {
     // MARK: - UI State (Post)
 
     private(set) var post: PostDetail?
-    private(set) var isLoading    = false
-    private(set) var isSubmitting = false
+    private(set) var isLoading     = false
+    private(set) var isSubmitting  = false
+    private(set) var isDeleting    = false
+    private(set) var isDeleted     = false
     private(set) var currentUserId: String?
     var errorMessage: String?
 
@@ -29,6 +31,7 @@ final class PostDetailViewModel {
     var isEditing: Bool  { editingCommentId != nil }
     var isReplying: Bool { replyingTo != nil }
     var canSubmit: Bool  { !commentText.trimmingCharacters(in: .whitespaces).isEmpty && !isSubmitting }
+    var isMyPost:  Bool  { post?.creator.id == currentUserId && currentUserId != nil }
 
     func isMyComment(creatorId: String) -> Bool { creatorId == currentUserId }
 
@@ -36,9 +39,10 @@ final class PostDetailViewModel {
 
     private let postId: String
 
-    private let fetchTrigger  = PublishSubject<Void>()
-    private let submitTrigger = PublishSubject<Void>()
-    private let deleteTrigger = PublishSubject<String>()  // commentId
+    private let fetchTrigger      = PublishSubject<Void>()
+    private let submitTrigger     = PublishSubject<Void>()
+    private let deleteTrigger     = PublishSubject<String>()  // commentId
+    private let deletePostTrigger = PublishSubject<Void>()
     private let likeToggleTrigger = PublishSubject<(String, Bool)>()
     private let disposeBag    = DisposeBag()
 
@@ -111,6 +115,10 @@ final class PostDetailViewModel {
         submitTrigger.onNext(())
     }
 
+    func deletePost() {
+        deletePostTrigger.onNext(())
+    }
+
     func deleteComment(commentId: String) {
         // 옵티미스틱: 즉시 로컬에서 제거
         if let current = post {
@@ -135,6 +143,7 @@ final class PostDetailViewModel {
         bindFetch()
         bindSubmit()
         bindDelete()
+        bindDeletePost()
         bindLikeToggle()
         bindLikeNotification()
     }
@@ -260,7 +269,36 @@ final class PostDetailViewModel {
             .disposed(by: disposeBag)
     }
 
-    // MARK: Delete
+    // MARK: Delete Post
+
+    private func bindDeletePost() {
+        deletePostTrigger
+            .do(onNext: { [weak self] in self?.isDeleting = true })
+            .flatMapLatest { [weak self] _ -> Observable<Void> in
+                guard let self else { return .empty() }
+                return self.postRepository.delete(postId: self.postId)
+                    .asObservable()
+                    .catch { [weak self] error in
+                        self?.errorMessage = error.localizedDescription
+                        self?.isDeleting = false
+                        return .empty()
+                    }
+            }
+            .observe(on: MainScheduler.instance)
+            .subscribe(onNext: { [weak self] in
+                guard let self else { return }
+                isDeleting = false
+                isDeleted  = true
+                NotificationCenter.default.post(
+                    name: .postDidDelete,
+                    object: nil,
+                    userInfo: ["postId": self.postId]
+                )
+            })
+            .disposed(by: disposeBag)
+    }
+
+    // MARK: Delete Comment
 
     private func bindDelete() {
         deleteTrigger

@@ -15,6 +15,9 @@ enum HomeDestination: Hashable {
     case activityList(Country, ActivityCategory?)        // 목록 화면
     case search                                          // 검색 화면
     case postDetail(String)                              // postId
+    case postList                                        // 전체 포스트 목록
+    case postWrite                                       // 포스트 작성
+    case postEdit(String)                                // 포스트 수정 (postId)
     case orderConfirm(String, String, String)            // activityId, selectedDate, selectedTime
     case eventWebView(String)                            // payload value (URL path)
     case reviewList(String)                              // activityId
@@ -42,6 +45,9 @@ final class HomeCoordinator {
 
     /// activityId별 ReviewListViewModel 캐시
     private var reviewListCache: [String: ReviewListViewModel] = [:]
+
+    /// 포스트 전체 목록 ViewModel — push/pop 시 재생성 방지
+    private(set) var postListViewModel = PostListViewModel()
 
     func orderViewModel(activityId: String, selectedDate: String, selectedTime: String) -> OrderViewModel {
         guard let activity = activityDetailCache[activityId]?.activity else {
@@ -82,6 +88,18 @@ final class HomeCoordinator {
         let vm = ReviewListViewModel(activityId: activityId)
         reviewListCache[activityId] = vm
         return vm
+    }
+
+    func pushPostList() {
+        path.append(HomeDestination.postList)
+    }
+
+    func pushPostWrite() {
+        path.append(HomeDestination.postWrite)
+    }
+
+    func pushPostEdit(postId: String) {
+        path.append(HomeDestination.postEdit(postId))
     }
 
     func pushSearch() {
@@ -125,6 +143,15 @@ struct HomeCoordinatorView: View {
                         SearchView(viewModel: coordinator.searchViewModel)
                     case .postDetail(let postId):
                         PostDetailView(viewModel: coordinator.postDetailViewModel(for: postId))
+                    case .postList:
+                        PostListView(viewModel: coordinator.postListViewModel)
+                    case .postWrite:
+                        PostWriteView(viewModel: PostWriteViewModel())
+                    case .postEdit(let postId):
+                        PostWriteView(
+                            viewModel: coordinator.postDetailViewModel(for: postId).post
+                                .map { PostWriteViewModel(post: $0) } ?? PostWriteViewModel()
+                        )
                     case .orderConfirm(let activityId, let date, let time):
                         OrderConfirmView(viewModel: coordinator.orderViewModel(
                             activityId:   activityId,

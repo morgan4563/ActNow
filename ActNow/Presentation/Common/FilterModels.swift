@@ -25,6 +25,17 @@ enum Country: String, CaseIterable, Identifiable {
         case .australia:   return .australia
         }
     }
+
+    /// 국가 대표 좌표 (위도, 경도)
+    var coordinate: (latitude: Double, longitude: Double) {
+        switch self {
+        case .korea:       return (37.5665,  126.9780)  // 서울
+        case .japan:       return (35.6762,  139.6503)  // 도쿄
+        case .philippines: return (14.5995,  120.9842)  // 마닐라
+        case .thailand:    return (13.7563,  100.5018)  // 방콕
+        case .australia:   return (-33.8688, 151.2093)  // 시드니
+        }
+    }
 }
 
 // MARK: - ActivityCategory
@@ -60,7 +71,7 @@ enum PostSortType {
 
     var orderBy: String {
         switch self {
-        case .createdAt: return "createdAt"
+        case .createdAt: return "latest"
         case .likes:     return "likes"
         }
     }

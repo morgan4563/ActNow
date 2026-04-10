@@ -10,9 +10,11 @@ struct PostDetailView: View {
 
     let viewModel: PostDetailViewModel
 
-
     @State private var imageIndex: Int = 0
+    @State private var showDeleteAlert = false
     @FocusState private var isInputFocused: Bool
+
+    @Environment(HomeCoordinator.self) private var coordinator
 
     var body: some View {
         Group {
@@ -31,24 +33,60 @@ struct PostDetailView: View {
         }
         .background(Color.gray15)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { navigationTitle }
+        .toolbar { navigationToolbar }
         .toolbarBackground(Color.gray15, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .onAppear {
             viewModel.onAppear()
         }
+        .onChange(of: viewModel.isDeleted) { _, isDeleted in
+            if isDeleted { coordinator.pop() }
+        }
+        .alert("게시글을 삭제할까요?", isPresented: $showDeleteAlert) {
+            Button("삭제", role: .destructive) { viewModel.deletePost() }
+            Button("취소", role: .cancel) { }
+        } message: {
+            Text("삭제된 게시글은 복구할 수 없어요.")
+        }
     }
 }
 
-// MARK: - Navigation
+// MARK: - Navigation Toolbar
 
 private extension PostDetailView {
 
-    var navigationTitle: some ToolbarContent {
+    @ToolbarContentBuilder
+    var navigationToolbar: some ToolbarContent {
+
+        // 타이틀
         ToolbarItem(placement: .principal) {
             Text("게시글")
                 .font(.pretendard(.bold, size: 16))
                 .foregroundStyle(Color.gray90)
+        }
+
+        // 내 게시글 수정 / 삭제 메뉴
+        if viewModel.isMyPost, let post = viewModel.post {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button {
+                        coordinator.pushPostEdit(postId: post.id)
+                    } label: {
+                        Label("수정", systemImage: "pencil")
+                    }
+                    Button(role: .destructive) {
+                        showDeleteAlert = true
+                    } label: {
+                        Label("삭제", systemImage: "trash")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Color.gray75)
+                        .frame(width: 36, height: 36)
+                        .contentShape(Rectangle())
+                }
+            }
         }
     }
 }

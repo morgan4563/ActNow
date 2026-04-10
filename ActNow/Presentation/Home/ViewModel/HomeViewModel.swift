@@ -19,9 +19,8 @@ final class HomeViewModel {
 
     private(set) var selectedCountry:  Country           = .korea
     private(set) var selectedCategory: ActivityCategory? = nil
-    private(set) var newActivities:    [ActivitySummary] = []
-    private(set) var posts:            [PostSummary]     = []
-    private(set) var postSortType:     PostSortType      = .createdAt
+    private(set) var newActivities: [ActivitySummary] = []
+    private(set) var posts:         [PostSummary]     = []
 
     // MARK: - Private
 
@@ -66,11 +65,6 @@ final class HomeViewModel {
         postFetchTrigger.onNext(())
     }
 
-    func togglePostSort() {
-        postSortType.toggle()
-        postFetchTrigger.onNext(())
-    }
-
     func toggleLike(postId: String) {
         // 낙관적 UI: 즉시 토글
         applyLikeToggle(postId: postId)
@@ -106,7 +100,7 @@ final class HomeViewModel {
                     .execute(
                         country: self.selectedCountry.rawValue,
                         category: self.selectedCategory?.rawValue,
-                        orderBy: self.postSortType.orderBy
+                        orderBy: PostSortType.createdAt.orderBy
                     )
                     .asObservable()
                     .catch { _ in .empty() }

@@ -78,7 +78,7 @@ private extension PostCardView {
     }
 
     func singleImage(_ url: String) -> some View {
-        imageCell(url: url, showPlay: true)
+        imageCell(url: url)
             .frame(maxWidth: .infinity)
             .frame(height: gridHeight)
             .overlay(alignment: .topLeading) { heartButton }
@@ -86,44 +86,37 @@ private extension PostCardView {
 
     var doubleImage: some View {
         HStack(spacing: 2) {
-            imageCell(url: post.files[0], showPlay: true)
+            imageCell(url: post.files[0])
                 .frame(maxWidth: .infinity, maxHeight: gridHeight)
                 .overlay(alignment: .topLeading) { heartButton }
-            imageCell(url: post.files[1], showPlay: false)
+            imageCell(url: post.files[1])
                 .frame(maxWidth: .infinity, maxHeight: gridHeight)
         }
     }
 
     var tripleImage: some View {
         HStack(spacing: 2) {
-            imageCell(url: post.files[0], showPlay: true)
+            imageCell(url: post.files[0])
                 .frame(maxWidth: .infinity, maxHeight: gridHeight)
                 .overlay(alignment: .topLeading) { heartButton }
 
             VStack(spacing: 2) {
-                imageCell(url: post.files[1], showPlay: false)
+                imageCell(url: post.files[1])
                     .frame(maxWidth: .infinity, maxHeight: (gridHeight - 2) / 2)
-                imageCell(url: post.files[2], showPlay: false)
+                imageCell(url: post.files[2])
                     .frame(maxWidth: .infinity, maxHeight: (gridHeight - 2) / 2)
             }
             .frame(maxWidth: .infinity)
         }
     }
 
-    func imageCell(url: String, showPlay: Bool) -> some View {
+    func imageCell(url: String) -> some View {
         KFImage(URL(string: url))
             .requestModifier(authImageModifier)
             .placeholder { Color.lightSeafoam.opacity(0.5) }
             .resizable()
             .aspectRatio(contentMode: .fill)
             .clipped()
-            .overlay {
-                if showPlay {
-                    Image(systemName: "play.circle.fill")
-                        .font(.system(size: 36))
-                        .foregroundStyle(.white.opacity(0.85))
-                }
-            }
     }
 
     var heartButton: some View {

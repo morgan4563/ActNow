@@ -9,11 +9,10 @@ import SwiftUI
 
 struct PostListSectionView: View {
 
-    let posts:         [PostSummary]
-    let sortType:      PostSortType
-    let onSortToggle:  () -> Void
-    let onTapPost:     (String) -> Void
-    var onLikeTapped:  ((String) -> Void)? = nil
+    let posts:        [PostSummary]
+    let onTapPost:    (String) -> Void
+    var onLikeTapped: ((String) -> Void)? = nil
+    var onViewAll:    (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -49,13 +48,10 @@ private extension PostListSectionView {
 
             Spacer()
 
-            Button(action: onSortToggle) {
-                HStack(spacing: 4) {
-                    Text(sortType.buttonTitle)
-                        .font(.pretendard(.semiBold, size: 12))
-                        .foregroundStyle(Color.deepSeafoam)
-                    Image(systemName: "line.3.horizontal.decrease")
-                        .font(.system(size: 12))
+            if let onViewAll {
+                Button(action: onViewAll) {
+                    Text("View All")
+                        .font(.pretendard(.bold, size: 12))
                         .foregroundStyle(Color.deepSeafoam)
                 }
             }
@@ -117,8 +113,6 @@ private extension PostListSectionView {
     ScrollView {
         PostListSectionView(
             posts: [],
-            sortType: .createdAt,
-            onSortToggle: {},
             onTapPost: { _ in }
         )
     }
