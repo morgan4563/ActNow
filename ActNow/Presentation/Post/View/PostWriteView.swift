@@ -65,8 +65,8 @@ private extension PostWriteView {
     var navigationTitle: some ToolbarContent {
         ToolbarItem(placement: .principal) {
             Text(viewModel.isEditMode ? "게시글 수정" : "게시글 작성")
-                .font(.paperlogy(.black, size: 14))
-                .foregroundStyle(Color.deepSeafoam)
+                .font(.pretendard(.bold, size: 16))
+                .foregroundStyle(Color.gray90)
         }
     }
 }

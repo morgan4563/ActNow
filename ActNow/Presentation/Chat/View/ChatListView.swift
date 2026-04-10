@@ -38,9 +38,9 @@ struct ChatListView: View {
 
     private var chatListHeader: some View {
         HStack {
-            Text("채팅")
-                .font(.paperlogy(.bold, size: 20))
-                .foregroundStyle(Color.gray100)
+            Text("CHAT")
+                .font(.paperlogy(.black, size: 18))
+                .foregroundStyle(Color.deepSeafoam)
             Spacer()
         }
         .padding(.horizontal, 20)

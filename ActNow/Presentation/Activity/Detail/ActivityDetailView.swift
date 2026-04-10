@@ -127,7 +127,7 @@ private extension ActivityDetailView {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: 534)
+            .frame(height: 508)
 
             // 2. 흰색 그라디언트 — 이미지 하단 페이드
             // allowsHitTesting(false): 터치를 아래 TabView로 통과시켜 스와이프 가능하게
@@ -136,7 +136,7 @@ private extension ActivityDetailView {
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .frame(height: 230)
+            .frame(height: 216)
             .allowsHitTesting(false)
 
             // 3. 타이틀 · 위치 · 포인트 · 별점 오버레이
@@ -258,13 +258,16 @@ private extension ActivityDetailView {
         HStack(spacing: 6) {
             ForEach(0..<count, id: \.self) { index in
                 Circle()
-                    .fill(index == currentPage ? Color.blackSeafoam : Color.gray.opacity(0.35))
+                    .fill(index == currentPage ? Color.gray0 : Color.gray0.opacity(0.45))
                     .frame(
                         width:  index == currentPage ? 8 : 6,
                         height: index == currentPage ? 8 : 6
                     )
             }
         }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(.black.opacity(0.28), in: Capsule())
         .animation(.easeInOut(duration: 0.2), value: currentPage)
     }
 }
@@ -704,7 +707,8 @@ private extension ActivityDetailView {
                 .disabled(!viewModel.canReserve)
             }
             .padding(.horizontal, 20)
-            .padding(.vertical, 14)
+            .padding(.top, 12)
+            .padding(.bottom, 6)
             .background(.white)
         }
     }

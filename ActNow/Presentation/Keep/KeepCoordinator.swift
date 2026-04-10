@@ -35,7 +35,10 @@ struct KeepCoordinatorView: View {
                     case .activityDetail(let id):
                         ActivityDetailView(viewModel: ActivityDetailViewModel(activityId: id))
                     case .postDetail(let id):
-                        PostDetailView(viewModel: PostDetailViewModel(postId: id))
+                        PostDetailView(
+                            viewModel: PostDetailViewModel(postId: id),
+                            onPop: { coordinator.path.removeLast() }
+                        )
                     }
                 }
         }

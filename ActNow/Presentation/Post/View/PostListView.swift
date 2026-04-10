@@ -23,7 +23,8 @@ struct PostListView: View {
                         ForEach(viewModel.posts) { post in
                             PostCardView(
                                 post: post,
-                                onLikeTapped: { viewModel.toggleLike(postId: post.id) }
+                                onLikeTapped: { viewModel.toggleLike(postId: post.id) },
+                                backgroundColor: Color.gray15
                             )
                             .contentShape(Rectangle())
                             .onTapGesture { coordinator.pushPostDetail(postId: post.id) }
@@ -63,8 +64,8 @@ private extension PostListView {
 
     var navigationTitle: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            Text("Post")
-                .font(.paperlogy(.black, size: 14))
+            Text("POST")
+                .font(.paperlogy(.black, size: 18))
                 .foregroundStyle(Color.deepSeafoam)
         }
     }

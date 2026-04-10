@@ -40,7 +40,7 @@ private extension VideoShortsView {
 
     var customHeader: some View {
         Text("SHORTS")
-            .font(.paperlogy(.black, size: 22))
+            .font(.paperlogy(.black, size: 18))
             .foregroundStyle(Color.gray0)
             .frame(maxWidth: .infinity, alignment: .center)
             .frame(height: headerHeight)

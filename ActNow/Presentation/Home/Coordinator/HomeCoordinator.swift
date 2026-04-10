@@ -142,7 +142,11 @@ struct HomeCoordinatorView: View {
                     case .search:
                         SearchView(viewModel: coordinator.searchViewModel)
                     case .postDetail(let postId):
-                        PostDetailView(viewModel: coordinator.postDetailViewModel(for: postId))
+                        PostDetailView(
+                            viewModel: coordinator.postDetailViewModel(for: postId),
+                            onPop: { coordinator.pop() },
+                            onEditPost: { coordinator.pushPostEdit(postId: $0) }
+                        )
                     case .postList:
                         PostListView(viewModel: coordinator.postListViewModel)
                     case .postWrite:

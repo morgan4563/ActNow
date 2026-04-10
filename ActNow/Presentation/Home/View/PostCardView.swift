@@ -12,6 +12,8 @@ struct PostCardView: View {
 
     let post: PostSummary
     var onLikeTapped: (() -> Void)? = nil
+    /// 카드 배경색 — 기본 gray0 (흰색), Keep 화면에서는 gray15 전달
+    var backgroundColor: Color = Color.gray0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -26,6 +28,7 @@ struct PostCardView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
+        .background(backgroundColor)
 
         Divider()
             .padding(.horizontal, 20)
@@ -53,7 +56,7 @@ private extension PostCardView {
 
             Text(relativeTime(from: post.createdAt))
                 .font(.pretendard(.regular, size: 12))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.gray60)
         }
     }
 }
@@ -63,59 +66,70 @@ private extension PostCardView {
 private extension PostCardView {
 
     private var gridHeight: CGFloat { 200 }
+    private var dividerSize: CGFloat { 4 }
 
+    // GeometryReader 한 곳에서만 너비를 읽고 서브 레이아웃에 전달
     var imageGrid: some View {
-        Group {
+        GeometryReader { geo in
+            let w = geo.size.width
             if post.files.count == 1 {
-                singleImage(post.files[0])
+                singleLayout(width: w)
             } else if post.files.count == 2 {
-                doubleImage
+                doubleLayout(width: w)
             } else {
-                tripleImage
+                tripleLayout(width: w)
             }
         }
+        .frame(height: gridHeight)
         .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 
-    func singleImage(_ url: String) -> some View {
-        imageCell(url: url)
-            .frame(maxWidth: .infinity)
-            .frame(height: gridHeight)
+    // MARK: 1장 — 풀너비
+    func singleLayout(width: CGFloat) -> some View {
+        img(post.files[0], w: width, h: gridHeight)
             .overlay(alignment: .topLeading) { heartButton }
     }
 
-    var doubleImage: some View {
-        HStack(spacing: 2) {
-            imageCell(url: post.files[0])
-                .frame(maxWidth: .infinity, maxHeight: gridHeight)
+    // MARK: 2장 — 6:4
+    func doubleLayout(width: CGFloat) -> some View {
+        let d  = dividerSize
+        let lW = (width - d) * 0.6
+        let rW = (width - d) * 0.4
+        return HStack(spacing: 0) {
+            img(post.files[0], w: lW, h: gridHeight)
                 .overlay(alignment: .topLeading) { heartButton }
-            imageCell(url: post.files[1])
-                .frame(maxWidth: .infinity, maxHeight: gridHeight)
+            Color.gray15.frame(width: d, height: gridHeight)
+            img(post.files[1], w: rW, h: gridHeight)
         }
     }
 
-    var tripleImage: some View {
-        HStack(spacing: 2) {
-            imageCell(url: post.files[0])
-                .frame(maxWidth: .infinity, maxHeight: gridHeight)
+    // MARK: 3장 — 왼쪽 6 / 오른쪽 4에서 위·아래 5:5
+    func tripleLayout(width: CGFloat) -> some View {
+        let d   = dividerSize
+        let lW  = (width - d) * 0.6
+        let rW  = (width - d) * 0.4
+        let cH  = (gridHeight - d) / 2
+        return HStack(spacing: 0) {
+            img(post.files[0], w: lW, h: gridHeight)
                 .overlay(alignment: .topLeading) { heartButton }
-
-            VStack(spacing: 2) {
-                imageCell(url: post.files[1])
-                    .frame(maxWidth: .infinity, maxHeight: (gridHeight - 2) / 2)
-                imageCell(url: post.files[2])
-                    .frame(maxWidth: .infinity, maxHeight: (gridHeight - 2) / 2)
+            Color.gray15.frame(width: d, height: gridHeight)
+            VStack(spacing: 0) {
+                img(post.files[1], w: rW, h: cH)
+                Color.gray15.frame(width: rW, height: d)
+                img(post.files[2], w: rW, h: cH)
             }
-            .frame(maxWidth: .infinity)
+            .frame(width: rW, height: gridHeight)
         }
     }
 
-    func imageCell(url: String) -> some View {
+    // 이미지 셀 — frame 적용 후 clipped
+    func img(_ url: String, w: CGFloat, h: CGFloat) -> some View {
         KFImage(URL(string: url))
             .requestModifier(authImageModifier)
             .placeholder { Color.lightSeafoam.opacity(0.5) }
             .resizable()
             .aspectRatio(contentMode: .fill)
+            .frame(width: w, height: h)
             .clipped()
     }
 
@@ -146,7 +160,7 @@ private extension PostCardView {
 
             Text(post.content)
                 .font(.pretendard(.regular, size: 13))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.gray75)
                 .lineLimit(2)
         }
     }

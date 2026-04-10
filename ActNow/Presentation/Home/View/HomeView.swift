@@ -82,7 +82,7 @@ private extension HomeView {
     var topNavigationBar: some View {
         HStack {
             Text("ACT NOW")
-                .font(.paperlogy(.black, size: 15))
+                .font(.paperlogy(.black, size: 18))
                 .foregroundStyle(Color.deepSeafoam)
 
             Spacer()

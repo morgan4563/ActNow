@@ -176,8 +176,8 @@ private extension ActivityListCardView {
             if activity.price.original > activity.price.final {
                 Text(formattedPrice(activity.price.original))
                     .font(.pretendard(.bold, size: 16))
-                    .foregroundStyle(Color.gray30)
-                    .strikethrough(true, color: Color.gray30)
+                    .foregroundStyle(Color.gray45)
+                    .strikethrough(true, color: Color.gray45)
 
                 Image(systemName: "arrow.right")
                     .font(.system(size: 9, weight: .bold))

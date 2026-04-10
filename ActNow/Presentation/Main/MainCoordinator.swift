@@ -83,6 +83,7 @@ struct MainCoordinatorView: View {
                 tabBarButton(tab: tab)
             }
         }
+        .padding(.horizontal, 4)
         .padding(.top, 12)
         .padding(.bottom, 8)
         .background(
@@ -125,16 +126,19 @@ struct MainCoordinatorView: View {
                 .renderingMode(.template)
                 .resizable()
                 .scaledToFit()
+                .frame(width: 26, height: 26)
                 .foregroundStyle(iconColor(isSelected: isSelected))
 
         case .video:
             Image(systemName: isSelected ? "play.square.fill" : "play.square")
-                .font(.system(size: 25, weight: .regular))
+                .font(.system(size: 22, weight: .medium))
+                .offset(y: 0.15)
                 .foregroundStyle(iconColor(isSelected: isSelected))
 
         case .chat:
             Image(systemName: isSelected ? "bubble.left.fill" : "bubble.left")
-                .font(.system(size: 22, weight: .medium))
+                .font(.system(size: 19, weight: .semibold))
+                .offset(y: 0.25)
                 .foregroundStyle(iconColor(isSelected: isSelected))
 
         case .keep:
@@ -142,7 +146,8 @@ struct MainCoordinatorView: View {
                 .renderingMode(.template)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 32, height: 32)
+                .frame(width: 28, height: 28)
+                .offset(y: -0.1)
                 .foregroundStyle(iconColor(isSelected: isSelected))
 
         case .profile:
@@ -150,6 +155,7 @@ struct MainCoordinatorView: View {
                 .renderingMode(.template)
                 .resizable()
                 .scaledToFit()
+                .frame(width: 27, height: 27)
                 .foregroundStyle(iconColor(isSelected: isSelected))
         }
     }

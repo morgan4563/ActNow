@@ -38,7 +38,7 @@ private extension ProfileView {
         Group {
             ToolbarItem(placement: .principal) {
                 Text("PROFILE")
-                    .font(.paperlogy(.black, size: 22))
+                    .font(.paperlogy(.black, size: 18))
                     .foregroundStyle(Color.deepSeafoam)
             }
             ToolbarItem(placement: .topBarTrailing) {

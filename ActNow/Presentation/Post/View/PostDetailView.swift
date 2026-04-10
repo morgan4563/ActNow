@@ -10,11 +10,14 @@ struct PostDetailView: View {
 
     let viewModel: PostDetailViewModel
 
+    /// 뒤로가기 (삭제 후 자동 pop 등)
+    var onPop: (() -> Void)? = nil
+    /// 수정 화면 이동 (postId)
+    var onEditPost: ((String) -> Void)? = nil
+
     @State private var imageIndex: Int = 0
     @State private var showDeleteAlert = false
     @FocusState private var isInputFocused: Bool
-
-    @Environment(HomeCoordinator.self) private var coordinator
 
     var body: some View {
         Group {
@@ -40,7 +43,7 @@ struct PostDetailView: View {
             viewModel.onAppear()
         }
         .onChange(of: viewModel.isDeleted) { _, isDeleted in
-            if isDeleted { coordinator.pop() }
+            if isDeleted { onPop?() }
         }
         .alert("게시글을 삭제할까요?", isPresented: $showDeleteAlert) {
             Button("삭제", role: .destructive) { viewModel.deletePost() }
@@ -60,17 +63,17 @@ private extension PostDetailView {
 
         // 타이틀
         ToolbarItem(placement: .principal) {
-            Text("게시글")
-                .font(.pretendard(.bold, size: 16))
-                .foregroundStyle(Color.gray90)
+            Text("POST")
+                .font(.paperlogy(.black, size: 18))
+                .foregroundStyle(Color.deepSeafoam)
         }
 
-        // 내 게시글 수정 / 삭제 메뉴
-        if viewModel.isMyPost, let post = viewModel.post {
+        // 내 게시글 수정 / 삭제 메뉴 (onEditPost 콜백이 있을 때만 표시)
+        if viewModel.isMyPost, let post = viewModel.post, onEditPost != nil {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button {
-                        coordinator.pushPostEdit(postId: post.id)
+                        onEditPost?(post.id)
                     } label: {
                         Label("수정", systemImage: "pencil")
                     }
@@ -152,13 +155,16 @@ private extension PostDetailView {
                 HStack(spacing: 6) {
                     ForEach(0..<files.count, id: \.self) { i in
                         Circle()
-                            .fill(i == imageIndex ? Color.gray0 : Color.gray0.opacity(0.5))
+                            .fill(i == imageIndex ? Color.gray0 : Color.gray0.opacity(0.45))
                             .frame(
                                 width:  i == imageIndex ? 8 : 6,
                                 height: i == imageIndex ? 8 : 6
                             )
                     }
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(.black.opacity(0.28), in: Capsule())
                 .padding(.bottom, 14)
                 .animation(.easeInOut(duration: 0.2), value: imageIndex)
             }

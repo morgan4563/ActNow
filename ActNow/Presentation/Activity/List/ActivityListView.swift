@@ -52,7 +52,7 @@ private extension ActivityListView {
     var navigationTitle: some ToolbarContent {
         ToolbarItem(placement: .principal) {
             Text(viewModel.category?.displayTitle ?? "ALL")
-                .font(.paperlogy(.black, size: 14))
+                .font(.paperlogy(.black, size: 18))
                 .foregroundStyle(Color.deepSeafoam)
         }
     }

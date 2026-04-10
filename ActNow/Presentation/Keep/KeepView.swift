@@ -40,7 +40,7 @@ private extension KeepView {
     var navigationTitle: some ToolbarContent {
         ToolbarItem(placement: .principal) {
             Text("KEEP")
-                .font(.paperlogy(.black, size: 14))
+                .font(.paperlogy(.black, size: 18))
                 .foregroundStyle(Color.deepSeafoam)
         }
     }
@@ -101,8 +101,8 @@ private extension KeepView {
     // MARK: 액티비티 찜 목록
 
     var activityList: some View {
-        VStack(spacing: 16) {
-            ForEach(viewModel.keptActivities) { activity in
+        VStack(spacing: 0) {
+            ForEach(Array(viewModel.keptActivities.enumerated()), id: \.element.id) { index, activity in
                 NavigationLink(value: KeepDestination.activityDetail(activity.id)) {
                     ActivityListCardView(
                         activity: activity,
@@ -111,6 +111,11 @@ private extension KeepView {
                 }
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
+
+                if index < viewModel.keptActivities.count - 1 {
+                    Divider()
+                        .padding(.vertical, 16)
+                }
             }
         }
     }
@@ -122,7 +127,8 @@ private extension KeepView {
             ForEach(viewModel.likedPosts) { post in
                 PostCardView(
                     post: post,
-                    onLikeTapped: { viewModel.toggleLike(postId: post.id) }
+                    onLikeTapped: { viewModel.toggleLike(postId: post.id) },
+                    backgroundColor: Color.gray15
                 )
                 .contentShape(Rectangle())
                 .onTapGesture {
@@ -130,8 +136,6 @@ private extension KeepView {
                 }
             }
         }
-        .background(Color.gray0)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
     // MARK: 상태 뷰
