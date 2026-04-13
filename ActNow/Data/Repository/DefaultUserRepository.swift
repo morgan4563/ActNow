@@ -182,7 +182,7 @@ final class DefaultUserRepository: UserRepository {
             },
             type: ProfileImageResponseDTO.self
         )
-        .map { $0.profileImage }
+        .map { $0.profileImage }   // raw path — UseCase에서 updateProfile 후 toDomain()이 변환
     }
 
     // MARK: - GET /v1/users/search

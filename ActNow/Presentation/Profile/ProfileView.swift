@@ -5,11 +5,13 @@
 
 import SwiftUI
 import Kingfisher
+import PhotosUI
 
 struct ProfileView: View {
 
     let viewModel: ProfileViewModel
     @Environment(ProfileCoordinator.self) private var coordinator
+    @State private var selectedItem: PhotosPickerItem?
 
     var body: some View {
         ScrollView {
@@ -110,19 +112,44 @@ private extension ProfileView {
             }
             .frame(width: 136, height: 136)
             .clipShape(Circle())
+            .overlay {
+                if viewModel.isImageUploading {
+                    Circle().fill(Color.gray100.opacity(0.4))
+                    ProgressView().tint(.white)
+                }
+            }
 
-            Image(.camera)
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 20, height: 20)
-                .foregroundStyle(Color.deepSeafoam)
-                .frame(width: 36, height: 36)
-                .background(Color.gray0, in: Circle())
-                .overlay(Circle().strokeBorder(Color.lightSeafoam, lineWidth: 1))
-                .offset(x: 48, y: 52)
+            // 카메라 버튼 — PhotosPicker
+            PhotosPicker(
+                selection: $selectedItem,
+                matching: .images,
+                photoLibrary: .shared()
+            ) {
+                Image(.camera)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
+                    .foregroundStyle(Color.deepSeafoam)
+                    .frame(width: 36, height: 36)
+                    .background(Color.gray0, in: Circle())
+                    .overlay(Circle().strokeBorder(Color.lightSeafoam, lineWidth: 1))
+            }
+            .offset(x: 48, y: 52)
+            .disabled(viewModel.isImageUploading)
         }
         .frame(width: 160, height: 160)
+        .onChange(of: selectedItem) { _, newItem in
+            guard let newItem else { return }
+            Task {
+                if let data = try? await newItem.loadTransferable(type: Data.self),
+                   let image = UIImage(data: data),
+                   let jpegData = image.jpegData(compressionQuality: 0.8) {
+                    viewModel.uploadImage(jpegData)
+                }
+                selectedItem = nil
+            }
+        }
     }
 
     // MARK: 정보 카드

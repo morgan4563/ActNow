@@ -15,6 +15,7 @@ final class ProfileViewModel {
     private(set) var orders: [Order]            = []
     private(set) var reviewRatings: [String: Int] = [:]   // reviewId → rating
     private(set) var isLoading                  = false
+    private(set) var isImageUploading           = false
     var searchText                              = ""
     var errorMessage: String?
 
@@ -54,26 +55,48 @@ final class ProfileViewModel {
     private let fetchTrigger    = PublishSubject<Void>()
     private let disposeBag      = DisposeBag()
 
-    private let userRepository:   UserRepository
-    private let orderRepository:  OrderRepository
-    private let reviewRepository: ReviewRepository
+    private let userRepository:              UserRepository
+    private let orderRepository:             OrderRepository
+    private let reviewRepository:            ReviewRepository
+    private let uploadProfileImageUseCase:   UploadProfileImageUseCase
 
     // MARK: - Init
 
     init(
-        userRepository:   UserRepository   = DefaultUserRepository(),
-        orderRepository:  OrderRepository  = DefaultOrderRepository(),
-        reviewRepository: ReviewRepository = DefaultReviewRepository()
+        userRepository:            UserRepository            = DefaultUserRepository(),
+        orderRepository:           OrderRepository           = DefaultOrderRepository(),
+        reviewRepository:          ReviewRepository          = DefaultReviewRepository(),
+        uploadProfileImageUseCase: UploadProfileImageUseCase = DefaultUploadProfileImageUseCase()
     ) {
-        self.userRepository   = userRepository
-        self.orderRepository  = orderRepository
-        self.reviewRepository = reviewRepository
+        self.userRepository            = userRepository
+        self.orderRepository           = orderRepository
+        self.reviewRepository          = reviewRepository
+        self.uploadProfileImageUseCase = uploadProfileImageUseCase
         bind()
     }
 
     // MARK: - Intent
 
     func onAppear() { fetchTrigger.onNext(()) }
+
+    func uploadImage(_ data: Data) {
+        isImageUploading = true
+        uploadProfileImageUseCase.execute(imageData: data)
+            .observe(on: MainScheduler.instance)
+            .subscribe(
+                onSuccess: { [weak self] updatedUser in
+                    guard let self else { return }
+                    isImageUploading = false
+                    user = updatedUser   // 서버에서 반환된 최신 User로 교체
+                },
+                onFailure: { [weak self] error in
+                    guard let self else { return }
+                    isImageUploading = false
+                    errorMessage = error.localizedDescription
+                }
+            )
+            .disposed(by: disposeBag)
+    }
 
     // MARK: - Bind
 
