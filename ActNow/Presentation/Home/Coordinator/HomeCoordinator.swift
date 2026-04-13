@@ -21,6 +21,7 @@ enum HomeDestination: Hashable {
     case orderConfirm(String, String, String)            // activityId, selectedDate, selectedTime
     case eventWebView(String)                            // payload value (URL path)
     case reviewList(String)                              // activityId
+    case chatRoom(roomId: String, opponentId: String, opponentNick: String, opponentProfileImage: String?)
 }
 
 // MARK: - Coordinator
@@ -30,9 +31,11 @@ final class HomeCoordinator {
 
     var path = NavigationPath()
 
+    private let container = AppDIContainer.shared
+
     /// Coordinator가 ViewModel을 소유 — body 재렌더링 시 재생성 방지
-    let homeViewModel   = HomeViewModel()
-    let searchViewModel = SearchViewModel()
+    let homeViewModel:   HomeViewModel
+    let searchViewModel: SearchViewModel
 
     /// activityId별 ViewModel 캐시 — push/pop 시 재생성 방지
     private var activityDetailCache: [String: ActivityDetailViewModel] = [:]
@@ -47,19 +50,25 @@ final class HomeCoordinator {
     private var reviewListCache: [String: ReviewListViewModel] = [:]
 
     /// 포스트 전체 목록 ViewModel — push/pop 시 재생성 방지
-    private(set) var postListViewModel = PostListViewModel()
+    private(set) var postListViewModel: PostListViewModel
+
+    init() {
+        homeViewModel    = container.makeHomeViewModel()
+        searchViewModel  = container.makeSearchViewModel()
+        postListViewModel = container.makePostListViewModel()
+    }
 
     func orderViewModel(activityId: String, selectedDate: String, selectedTime: String) -> OrderViewModel {
         guard let activity = activityDetailCache[activityId]?.activity else {
             fatalError("ActivityDetail not cached for activityId: \(activityId)")
         }
         // 결제는 매번 새 ViewModel (이전 결제 상태 재사용 방지)
-        return OrderViewModel(activity: activity, selectedDate: selectedDate, selectedTime: selectedTime)
+        return container.makeOrderViewModel(activity: activity, selectedDate: selectedDate, selectedTime: selectedTime)
     }
 
     func activityDetailViewModel(for activityId: String) -> ActivityDetailViewModel {
         if let cached = activityDetailCache[activityId] { return cached }
-        let vm = ActivityDetailViewModel(activityId: activityId)
+        let vm = container.makeActivityDetailViewModel(activityId: activityId)
         activityDetailCache[activityId] = vm
         return vm
     }
@@ -67,7 +76,7 @@ final class HomeCoordinator {
     func activityListViewModel(for country: Country, category: ActivityCategory?) -> ActivityListViewModel {
         let key = "\(country.rawValue)_\(category?.rawValue ?? "all")"
         if let cached = activityListCache[key] { return cached }
-        let vm = ActivityListViewModel(country: country, category: category)
+        let vm = container.makeActivityListViewModel(country: country, category: category)
         activityListCache[key] = vm
         return vm
     }
@@ -78,14 +87,14 @@ final class HomeCoordinator {
 
     func postDetailViewModel(for postId: String) -> PostDetailViewModel {
         if let cached = postDetailCache[postId] { return cached }
-        let vm = PostDetailViewModel(postId: postId)
+        let vm = container.makePostDetailViewModel(postId: postId)
         postDetailCache[postId] = vm
         return vm
     }
 
     func reviewListViewModel(for activityId: String) -> ReviewListViewModel {
         if let cached = reviewListCache[activityId] { return cached }
-        let vm = ReviewListViewModel(activityId: activityId)
+        let vm = container.makeReviewListViewModel(activityId: activityId)
         reviewListCache[activityId] = vm
         return vm
     }
@@ -136,7 +145,17 @@ struct HomeCoordinatorView: View {
                 .navigationDestination(for: HomeDestination.self) { destination in
                     switch destination {
                     case .activityDetail(let activityId):
-                        ActivityDetailView(viewModel: coordinator.activityDetailViewModel(for: activityId))
+                        ActivityDetailView(
+                            viewModel: coordinator.activityDetailViewModel(for: activityId),
+                            onOpenChat: { roomId, opponentId, opponentNick, opponentProfileImage in
+                                coordinator.path.append(HomeDestination.chatRoom(
+                                    roomId:               roomId,
+                                    opponentId:           opponentId,
+                                    opponentNick:         opponentNick,
+                                    opponentProfileImage: opponentProfileImage
+                                ))
+                            }
+                        )
                     case .activityList(let country, let category):
                         ActivityListView(viewModel: coordinator.activityListViewModel(for: country, category: category))
                     case .search:
@@ -150,11 +169,12 @@ struct HomeCoordinatorView: View {
                     case .postList:
                         PostListView(viewModel: coordinator.postListViewModel)
                     case .postWrite:
-                        PostWriteView(viewModel: PostWriteViewModel())
+                        PostWriteView(viewModel: AppDIContainer.shared.makePostWriteViewModel())
                     case .postEdit(let postId):
                         PostWriteView(
                             viewModel: coordinator.postDetailViewModel(for: postId).post
-                                .map { PostWriteViewModel(post: $0) } ?? PostWriteViewModel()
+                                .map { AppDIContainer.shared.makePostEditViewModel(post: $0) }
+                                ?? AppDIContainer.shared.makePostWriteViewModel()
                         )
                     case .orderConfirm(let activityId, let date, let time):
                         OrderConfirmView(viewModel: coordinator.orderViewModel(
@@ -166,6 +186,13 @@ struct HomeCoordinatorView: View {
                         EventWebView(urlPath: urlPath)
                     case .reviewList(let activityId):
                         ReviewListView(viewModel: coordinator.reviewListViewModel(for: activityId))
+                    case .chatRoom(let roomId, let opponentId, let opponentNick, let opponentProfileImage):
+                        ChatRoomView(viewModel: AppDIContainer.shared.makeChatRoomViewModel(
+                            roomId:               roomId,
+                            opponentId:           opponentId,
+                            opponentNick:         opponentNick,
+                            opponentProfileImage: opponentProfileImage
+                        ))
                     }
                 }
         }

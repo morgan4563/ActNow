@@ -17,7 +17,11 @@ enum ProfileDestination: Hashable {
 @Observable
 final class ProfileCoordinator {
     var path             = NavigationPath()
-    let profileViewModel = ProfileViewModel()
+    let profileViewModel: ProfileViewModel
+
+    init() {
+        profileViewModel = AppDIContainer.shared.makeProfileViewModel()
+    }
 
     func pushSettings() {
         path.append(ProfileDestination.settings)
@@ -36,7 +40,7 @@ struct ProfileCoordinatorView: View {
                 .navigationDestination(for: ProfileDestination.self) { destination in
                     switch destination {
                     case .settings:
-                        SettingsView(viewModel: SettingsViewModel())
+                        SettingsView(viewModel: AppDIContainer.shared.makeSettingsViewModel())
                     }
                 }
         }

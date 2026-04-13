@@ -33,10 +33,12 @@ final class ChatRoomViewModel {
 
     private let sendTrigger = PublishSubject<Void>()
     private let disposeBag = DisposeBag()
-    private let chatRepository: ChatRepository
+    private let sendChatMessageUseCase:  SendChatMessageUseCase
+    private let fetchChatHistoryUseCase: FetchChatHistoryUseCase
+    private let uploadChatFilesUseCase:  UploadChatFilesUseCase
+    private let sendPushUseCase:         SendPushUseCase
     private let localStorage: ChatLocalStorage
     private let socketManager: SocketIOManager
-    private let pushRepository: PushRepository
 
     // MARK: - Init
 
@@ -45,19 +47,23 @@ final class ChatRoomViewModel {
         opponentId: String,
         opponentNick: String,
         opponentProfileImage: String?,
-        chatRepository: ChatRepository = DefaultChatRepository(),
+        sendChatMessageUseCase:  SendChatMessageUseCase,
+        fetchChatHistoryUseCase: FetchChatHistoryUseCase,
+        uploadChatFilesUseCase:  UploadChatFilesUseCase,
+        sendPushUseCase:         SendPushUseCase,
         localStorage: ChatLocalStorage = .shared,
-        socketManager: SocketIOManager = .shared,
-        pushRepository: PushRepository = DefaultPushRepository()
+        socketManager: SocketIOManager = .shared
     ) {
-        self.roomId = roomId
-        self.opponentId = opponentId
-        self.opponentNick = opponentNick
-        self.opponentProfileImage = opponentProfileImage
-        self.chatRepository = chatRepository
-        self.localStorage = localStorage
-        self.socketManager = socketManager
-        self.pushRepository = pushRepository
+        self.roomId                 = roomId
+        self.opponentId             = opponentId
+        self.opponentNick           = opponentNick
+        self.opponentProfileImage   = opponentProfileImage
+        self.sendChatMessageUseCase  = sendChatMessageUseCase
+        self.fetchChatHistoryUseCase = fetchChatHistoryUseCase
+        self.uploadChatFilesUseCase  = uploadChatFilesUseCase
+        self.sendPushUseCase         = sendPushUseCase
+        self.localStorage           = localStorage
+        self.socketManager          = socketManager
         bind()
     }
 
@@ -99,7 +105,7 @@ final class ChatRoomViewModel {
         pendingImages = []
         messageText = ""
 
-        chatRepository.uploadFiles(roomId: roomId, filesData: filesData)
+        uploadChatFilesUseCase.execute(roomId: roomId, filesData: filesData)
             .do(onSuccess: { paths in
                 print("[ChatRoom] ✅ 파일 업로드 성공: \(paths)")
             }, onError: { error in
@@ -107,12 +113,7 @@ final class ChatRoomViewModel {
             })
             .flatMap { [weak self] filePaths -> Single<ChatMessage> in
                 guard let self else { return .error(NetworkError.invalidRequest) }
-                let dto = ChatSendRequestDTO(content: content, files: filePaths)
-                if let jsonData = try? JSONEncoder().encode(dto),
-                   let jsonString = String(data: jsonData, encoding: .utf8) {
-                    print("[ChatRoom] 📤 실제 전송 JSON: \(jsonString)")
-                }
-                return self.chatRepository.sendMessage(
+                return self.sendChatMessageUseCase.execute(
                     roomId: self.roomId,
                     content: content,
                     files: filePaths
@@ -176,7 +177,7 @@ final class ChatRoomViewModel {
     /// ② 서버에서 최신 메시지 동기화
     private func syncFromServer() {
         let lastDate = localStorage.lastMessageDate(roomId: roomId)
-        chatRepository.fetchHistory(roomId: roomId, next: lastDate)
+        fetchChatHistoryUseCase.execute(roomId: roomId, next: lastDate)
             .observe(on: MainScheduler.instance)
             .subscribe(
                 onSuccess: { [weak self] newMessages in
@@ -227,8 +228,8 @@ final class ChatRoomViewModel {
             }
             .flatMapLatest { [weak self] text -> Observable<Event<ChatMessage>> in
                 guard let self else { return .empty() }
-                return self.chatRepository
-                    .sendMessage(roomId: self.roomId, content: text, files: nil)
+                return self.sendChatMessageUseCase
+                    .execute(roomId: self.roomId, content: text, files: nil)
                     .asObservable()
                     .materialize()
             }
@@ -254,7 +255,7 @@ final class ChatRoomViewModel {
     /// 메시지 전송 후 상대방에게 푸시 알림 발송 (fire-and-forget)
     private func sendPushNotification(body: String) {
         print("[Push] 📤 전송 시도 → opponentId: '\(opponentId)', myNick: '\(myNick)', roomId: '\(roomId)'")
-        pushRepository.sendPush(
+        sendPushUseCase.execute(
             userId: opponentId,
             title: myNick,
             subtitle: nil,

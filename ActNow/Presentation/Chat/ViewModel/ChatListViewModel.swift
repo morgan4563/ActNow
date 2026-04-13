@@ -22,12 +22,12 @@ final class ChatListViewModel {
 
     private let fetchTrigger = PublishSubject<Void>()
     private let disposeBag = DisposeBag()
-    private let chatRepository: ChatRepository
+    private let fetchChatRoomListUseCase: FetchChatRoomListUseCase
 
     // MARK: - Init
 
-    init(chatRepository: ChatRepository = DefaultChatRepository()) {
-        self.chatRepository = chatRepository
+    init(fetchChatRoomListUseCase: FetchChatRoomListUseCase) {
+        self.fetchChatRoomListUseCase = fetchChatRoomListUseCase
         bind()
     }
 
@@ -54,7 +54,7 @@ final class ChatListViewModel {
             .do(onNext: { [weak self] in self?.isLoading = true })
             .flatMapLatest { [weak self] _ -> Observable<[ChatRoom]> in
                 guard let self else { return .empty() }
-                return self.chatRepository.fetchRoomList()
+                return self.fetchChatRoomListUseCase.execute()
                     .asObservable()
                     .catch { [weak self] error in
                         self?.errorMessage = error.localizedDescription

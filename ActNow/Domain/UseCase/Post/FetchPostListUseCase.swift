@@ -2,8 +2,6 @@
 //  FetchPostListUseCase.swift
 //  ActNow
 //
-//  Created by hyunMac on 3/12/26.
-//
 
 import Foundation
 import RxSwift
@@ -14,7 +12,10 @@ protocol FetchPostListUseCase {
     func execute(
         country: String?,
         category: String?,
-        orderBy: String
+        orderBy: String,
+        limit: Int?,
+        next: String?,
+        maxDistance: String?
     ) -> Single<PostSummaryPaginationList>
 }
 
@@ -24,9 +25,6 @@ final class DefaultFetchPostListUseCase: FetchPostListUseCase {
 
     private let postRepository: PostRepository
 
-    private static let maxDistance = "20000"   // 20km 고정
-    private static let limit       = 10
-
     init(postRepository: PostRepository = DefaultPostRepository()) {
         self.postRepository = postRepository
     }
@@ -34,17 +32,20 @@ final class DefaultFetchPostListUseCase: FetchPostListUseCase {
     func execute(
         country: String?,
         category: String?,
-        orderBy: String
+        orderBy: String,
+        limit: Int?        = 10,
+        next: String?      = nil,
+        maxDistance: String? = "20000"
     ) -> Single<PostSummaryPaginationList> {
         postRepository.fetchByGeolocation(
-            country: country,
-            category: category,
-            longitude: nil,
-            latitude: nil,
-            maxDistance: Self.maxDistance,
-            limit: Self.limit,
-            next: nil,
-            orderBy: orderBy
+            country:     country,
+            category:    category,
+            longitude:   nil,
+            latitude:    nil,
+            maxDistance: maxDistance ?? "20000",
+            limit:       limit ?? 10,
+            next:        next,
+            orderBy:     orderBy
         )
     }
 }

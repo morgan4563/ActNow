@@ -42,20 +42,20 @@ final class SearchViewModel {
 
     // MARK: - Private
 
-    private let searchTrigger   = PublishSubject<String>()
-    private let disposeBag      = DisposeBag()
+    private let searchTrigger = PublishSubject<String>()
+    private let disposeBag    = DisposeBag()
 
-    private let activityRepository: ActivityRepository
-    private let postRepository:     PostRepository
+    private let searchActivitiesUseCase: SearchActivitiesUseCase
+    private let searchPostsUseCase:      SearchPostsUseCase
 
     // MARK: - Init
 
     init(
-        activityRepository: ActivityRepository = DefaultActivityRepository(),
-        postRepository:     PostRepository     = DefaultPostRepository()
+        searchActivitiesUseCase: SearchActivitiesUseCase,
+        searchPostsUseCase:      SearchPostsUseCase
     ) {
-        self.activityRepository = activityRepository
-        self.postRepository     = postRepository
+        self.searchActivitiesUseCase = searchActivitiesUseCase
+        self.searchPostsUseCase      = searchPostsUseCase
         bind()
     }
 
@@ -76,15 +76,15 @@ final class SearchViewModel {
     private func bind() {
         searchTrigger
             .do(onNext: { [weak self] _ in
-                self?.isLoading   = true
-                self?.hasSearched = true
+                self?.isLoading    = true
+                self?.hasSearched  = true
                 self?.errorMessage = nil
             })
             .flatMapLatest { [weak self] keyword -> Observable<([ActivitySummary], [PostSummary])> in
                 guard let self else { return .empty() }
                 return Observable.zip(
-                    self.activityRepository.search(title: keyword).asObservable().catch { _ in .just([]) },
-                    self.postRepository.search(title: keyword).asObservable().catch { _ in .just([]) }
+                    self.searchActivitiesUseCase.execute(title: keyword).asObservable().catch { _ in .just([]) },
+                    self.searchPostsUseCase.execute(title: keyword).asObservable().catch { _ in .just([]) }
                 )
             }
             .observe(on: MainScheduler.instance)

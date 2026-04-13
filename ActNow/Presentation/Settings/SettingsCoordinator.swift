@@ -8,8 +8,12 @@ import Observation
 
 @Observable
 final class SettingsCoordinator {
-    var path            = NavigationPath()
-    let settingsViewModel = SettingsViewModel()   // Coordinator가 VM 소유
+    var path             = NavigationPath()
+    let settingsViewModel: SettingsViewModel
+
+    init() {
+        settingsViewModel = AppDIContainer.shared.makeSettingsViewModel()
+    }
 }
 
 struct SettingsCoordinatorView: View {

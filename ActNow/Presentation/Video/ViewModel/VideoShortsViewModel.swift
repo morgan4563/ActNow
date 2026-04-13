@@ -26,18 +26,28 @@ final class VideoShortsViewModel {
     }
 
     // MARK: - Private
-    private let fetchTrigger   = PublishSubject<Void>()
-    private let loadMoreTrigger = PublishSubject<Void>()
-    private let streamTrigger  = PublishSubject<String>()
+    private let fetchTrigger      = PublishSubject<Void>()
+    private let loadMoreTrigger   = PublishSubject<Void>()
+    private let streamTrigger     = PublishSubject<String>()
     private let likeToggleTrigger = PublishSubject<(String, Bool)>()
-    private let disposeBag     = DisposeBag()
+    private let disposeBag        = DisposeBag()
 
-    private let videoRepository: VideoRepository
+    private let fetchVideoListUseCase:  FetchVideoListUseCase
+    private let fetchStreamUrlUseCase:  FetchStreamUrlUseCase
+    private let toggleVideoLikeUseCase: ToggleVideoLikeUseCase
     private var nextCursor: String = ""
     private var isFetchingMore = false
 
-    init(videoRepository: VideoRepository = DefaultVideoRepository()) {
-        self.videoRepository = videoRepository
+    // MARK: - Init
+
+    init(
+        fetchVideoListUseCase:  FetchVideoListUseCase,
+        fetchStreamUrlUseCase:  FetchStreamUrlUseCase,
+        toggleVideoLikeUseCase: ToggleVideoLikeUseCase
+    ) {
+        self.fetchVideoListUseCase  = fetchVideoListUseCase
+        self.fetchStreamUrlUseCase  = fetchStreamUrlUseCase
+        self.toggleVideoLikeUseCase = toggleVideoLikeUseCase
         bind()
     }
 
@@ -77,7 +87,7 @@ final class VideoShortsViewModel {
             .do(onNext: { [weak self] in self?.isLoading = true })
             .flatMapLatest { [weak self] _ -> Observable<VideoList> in
                 guard let self else { return .empty() }
-                return self.videoRepository.fetchList(next: nil, limit: 10)
+                return self.fetchVideoListUseCase.execute(next: nil, limit: 10)
                     .asObservable()
                     .catch { [weak self] _ in
                         DispatchQueue.main.async { self?.isLoading = false }
@@ -87,16 +97,12 @@ final class VideoShortsViewModel {
             .observe(on: MainScheduler.instance)
             .subscribe(onNext: { [weak self] list in
                 guard let self else { return }
-                self.videos = list.data
+                self.videos     = list.data
                 self.nextCursor = list.nextCursor
-                self.isLoading = false
-                // 첫 번째 비디오 스트림 URL prefetch
-                if let first = list.data.first {
-                    self.streamTrigger.onNext(first.id)
-                }
-                if list.data.count > 1 {
-                    self.streamTrigger.onNext(list.data[1].id)
-                }
+                self.isLoading  = false
+                // 첫 번째·두 번째 비디오 스트림 URL prefetch
+                if let first = list.data.first { self.streamTrigger.onNext(first.id) }
+                if list.data.count > 1         { self.streamTrigger.onNext(list.data[1].id) }
             })
             .disposed(by: disposeBag)
 
@@ -105,7 +111,7 @@ final class VideoShortsViewModel {
             .do(onNext: { [weak self] in self?.isFetchingMore = true })
             .flatMapLatest { [weak self] _ -> Observable<VideoList> in
                 guard let self else { return .empty() }
-                return self.videoRepository.fetchList(next: self.nextCursor, limit: 10)
+                return self.fetchVideoListUseCase.execute(next: self.nextCursor, limit: 10)
                     .asObservable()
                     .catch { _ in .empty() }
             }
@@ -113,7 +119,7 @@ final class VideoShortsViewModel {
             .subscribe(onNext: { [weak self] list in
                 guard let self else { return }
                 self.videos.append(contentsOf: list.data)
-                self.nextCursor = list.nextCursor
+                self.nextCursor   = list.nextCursor
                 self.isFetchingMore = false
             })
             .disposed(by: disposeBag)
@@ -125,7 +131,7 @@ final class VideoShortsViewModel {
             }
             .flatMap { [weak self] videoId -> Observable<(String, String)> in
                 guard let self else { return .empty() }
-                return self.videoRepository.fetchStreamUrl(videoId: videoId)
+                return self.fetchStreamUrlUseCase.execute(videoId: videoId)
                     .map { (videoId, $0.streamUrl) }
                     .asObservable()
                     .catch { _ in .empty() }
@@ -140,7 +146,7 @@ final class VideoShortsViewModel {
         likeToggleTrigger
             .flatMapLatest { [weak self] videoId, likeStatus -> Observable<(String, Bool)> in
                 guard let self else { return .empty() }
-                return self.videoRepository.toggleLike(videoId: videoId, likeStatus: likeStatus)
+                return self.toggleVideoLikeUseCase.execute(videoId: videoId, likeStatus: likeStatus)
                     .map { (videoId, $0) }
                     .asObservable()
                     .catch { [weak self] _ in
@@ -160,9 +166,7 @@ final class VideoShortsViewModel {
 
     private func prefetchStreamUrl(around index: Int) {
         let range = max(0, index - 1)...min(videos.count - 1, index + 1)
-        for i in range {
-            streamTrigger.onNext(videos[i].id)
-        }
+        for i in range { streamTrigger.onNext(videos[i].id) }
     }
 
     private func applyLikeToggle(videoId: String) {

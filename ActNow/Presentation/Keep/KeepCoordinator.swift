@@ -11,6 +11,7 @@ import Observation
 enum KeepDestination: Hashable {
     case activityDetail(String)
     case postDetail(String)
+    case chatRoom(roomId: String, opponentId: String, opponentNick: String, opponentProfileImage: String?)
 }
 
 // MARK: - Coordinator
@@ -18,7 +19,11 @@ enum KeepDestination: Hashable {
 @Observable
 final class KeepCoordinator {
     var path          = NavigationPath()
-    let keepViewModel = KeepViewModel()
+    let keepViewModel: KeepViewModel
+
+    init() {
+        keepViewModel = AppDIContainer.shared.makeKeepViewModel()
+    }
 }
 
 // MARK: - CoordinatorView
@@ -33,12 +38,29 @@ struct KeepCoordinatorView: View {
                 .navigationDestination(for: KeepDestination.self) { destination in
                     switch destination {
                     case .activityDetail(let id):
-                        ActivityDetailView(viewModel: ActivityDetailViewModel(activityId: id))
+                        ActivityDetailView(
+                            viewModel: AppDIContainer.shared.makeActivityDetailViewModel(activityId: id),
+                            onOpenChat: { roomId, opponentId, opponentNick, opponentProfileImage in
+                                coordinator.path.append(KeepDestination.chatRoom(
+                                    roomId:               roomId,
+                                    opponentId:           opponentId,
+                                    opponentNick:         opponentNick,
+                                    opponentProfileImage: opponentProfileImage
+                                ))
+                            }
+                        )
                     case .postDetail(let id):
                         PostDetailView(
-                            viewModel: PostDetailViewModel(postId: id),
+                            viewModel: AppDIContainer.shared.makePostDetailViewModel(postId: id),
                             onPop: { coordinator.path.removeLast() }
                         )
+                    case .chatRoom(let roomId, let opponentId, let opponentNick, let opponentProfileImage):
+                        ChatRoomView(viewModel: AppDIContainer.shared.makeChatRoomViewModel(
+                            roomId:               roomId,
+                            opponentId:           opponentId,
+                            opponentNick:         opponentNick,
+                            opponentProfileImage: opponentProfileImage
+                        ))
                     }
                 }
         }

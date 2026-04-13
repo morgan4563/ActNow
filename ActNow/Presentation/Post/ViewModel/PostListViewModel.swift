@@ -28,12 +28,17 @@ final class PostListViewModel {
     private let disposeBag       = DisposeBag()
     private var nextCursor:      String?
 
-    private let postRepository: PostRepository
+    private let fetchPostListUseCase:  FetchPostListUseCase
+    private let togglePostLikeUseCase: TogglePostLikeUseCase
 
     // MARK: - Init
 
-    init(postRepository: PostRepository = DefaultPostRepository()) {
-        self.postRepository = postRepository
+    init(
+        fetchPostListUseCase:  FetchPostListUseCase,
+        togglePostLikeUseCase: TogglePostLikeUseCase
+    ) {
+        self.fetchPostListUseCase  = fetchPostListUseCase
+        self.togglePostLikeUseCase = togglePostLikeUseCase
         bind()
     }
 
@@ -77,12 +82,12 @@ final class PostListViewModel {
             .do(onNext: { [weak self] in self?.isLoading = true })
             .flatMapLatest { [weak self] _ -> Observable<PostSummaryPaginationList> in
                 guard let self else { return .empty() }
-                return self.postRepository
-                    .fetchByGeolocation(
+                return self.fetchPostListUseCase
+                    .execute(
                         country: nil, category: nil,
-                        longitude: nil, latitude: nil,
-                        maxDistance: "99999999", limit: 20, next: nil,
-                        orderBy: self.sortType.orderBy
+                        orderBy: self.sortType.orderBy,
+                        limit: 20, next: nil,
+                        maxDistance: "99999999"
                     )
                     .asObservable()
                     .catch { [weak self] error in
@@ -110,12 +115,12 @@ final class PostListViewModel {
                     return .empty()
                 }
                 print("📄 [PostList] loadMore 요청 — cursor: '\(cursor)'")
-                return self.postRepository
-                    .fetchByGeolocation(
+                return self.fetchPostListUseCase
+                    .execute(
                         country: nil, category: nil,
-                        longitude: nil, latitude: nil,
-                        maxDistance: "99999999", limit: 20, next: cursor,
-                        orderBy: self.sortType.orderBy
+                        orderBy: self.sortType.orderBy,
+                        limit: 20, next: cursor,
+                        maxDistance: "99999999"
                     )
                     .asObservable()
                     .catch { _ in .empty() }
@@ -136,8 +141,8 @@ final class PostListViewModel {
         likeToggleTrigger
             .flatMapLatest { [weak self] postId, likeStatus -> Observable<(String, Bool)> in
                 guard let self else { return .empty() }
-                return self.postRepository
-                    .toggleLike(postId: postId, likeStatus: likeStatus)
+                return self.togglePostLikeUseCase
+                    .execute(postId: postId, likeStatus: likeStatus)
                     .map { (postId, $0) }
                     .asObservable()
                     .catch { [weak self] error in

@@ -13,7 +13,10 @@ import RxSwift
 /// /v1/posts 경로의 API
 protocol PostRepository {
     func uploadFiles(filesData: [(Data, String, String)]) -> Single<[String]>
-    func create(body: PostCreateRequestDTO) -> Single<PostDetail>
+    func create(
+        country: String, category: String, title: String, content: String,
+        activityId: String?, latitude: Double, longitude: Double, files: [String]?
+    ) -> Single<PostDetail>
     func fetchByGeolocation(
         country: String?, category: String?,
         longitude: String?, latitude: String?,
@@ -21,7 +24,11 @@ protocol PostRepository {
     ) -> Single<PostSummaryPaginationList>
     func search(title: String?) -> Single<[PostSummary]>
     func fetchDetail(postId: String) -> Single<PostDetail>
-    func update(postId: String, body: PostUpdateRequestDTO) -> Single<PostDetail>
+    func update(
+        postId: String,
+        country: String?, category: String?, title: String?, content: String?,
+        activityId: String?, latitude: Double?, longitude: Double?, files: [String]?
+    ) -> Single<PostDetail>
     func delete(postId: String) -> Single<Void>
     func toggleLike(postId: String, likeStatus: Bool) -> Single<Bool>
     func fetchByUser(userId: String, country: String?, category: String?, limit: Int?, next: String?) -> Single<PostSummaryPaginationList>

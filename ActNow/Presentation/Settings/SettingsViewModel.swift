@@ -12,17 +12,16 @@ final class SettingsViewModel {
     private(set) var isLoading = false
     var errorMessage: String?
 
-    private let disposeBag        = DisposeBag()
-    private let userRepository: UserRepository
+    private let disposeBag      = DisposeBag()
+    private let logoutUseCase:  LogoutUseCase
 
-    init(userRepository: UserRepository = DefaultUserRepository()) {
-        self.userRepository = userRepository
+    init(logoutUseCase: LogoutUseCase) {
+        self.logoutUseCase = logoutUseCase
     }
 
     func logout() {
         // 1. 서버에서 FCM 디바이스 토큰 제거 (fire-and-forget)
-        //    → 로그아웃 후 이 기기에 이 계정의 푸시가 오지 않도록 처리
-        userRepository.updateDeviceToken("")
+        logoutUseCase.clearDeviceToken()
             .subscribe()
             .disposed(by: disposeBag)
 
@@ -33,7 +32,7 @@ final class SettingsViewModel {
         NotificationCenter.default.post(name: .refreshTokenExpired, object: nil)
 
         // 4. 서버 로그아웃 API (fire-and-forget — 실패해도 UX에 영향 없음)
-        userRepository.logout()
+        logoutUseCase.executeServerLogout()
             .subscribe()
             .disposed(by: disposeBag)
     }

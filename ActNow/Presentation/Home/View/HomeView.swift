@@ -115,5 +115,5 @@ private extension HomeView {
 }
 
 #Preview {
-    HomeView(viewModel: HomeViewModel())
+    HomeView(viewModel: AppDIContainer.shared.makeHomeViewModel())
 }

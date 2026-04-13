@@ -35,27 +35,27 @@ final class ActivityListViewModel {
     private let keepToggleTrigger = PublishSubject<(String, Bool)>()
     private let disposeBag = DisposeBag()
 
-    private let fetchActivityListUseCase: FetchActivityListUseCase
-    private let fetchBannerListUseCase: FetchBannerListUseCase
+    private let fetchActivityListUseCase:   FetchActivityListUseCase
+    private let fetchBannerListUseCase:     FetchBannerListUseCase
     private let fetchActivityDetailUseCase: FetchActivityDetailUseCase
-    private let activityRepository: ActivityRepository
+    private let toggleActivityKeepUseCase:  ToggleActivityKeepUseCase
 
     // MARK: - Init
 
     init(
         country: Country,
-        category: ActivityCategory?                           = nil,
-        fetchActivityListUseCase: FetchActivityListUseCase    = DefaultFetchActivityListUseCase(),
-        fetchBannerListUseCase:   FetchBannerListUseCase      = DefaultFetchBannerListUseCase(),
-        fetchActivityDetailUseCase: FetchActivityDetailUseCase = DefaultFetchActivityDetailUseCase(),
-        activityRepository: ActivityRepository                = DefaultActivityRepository()
+        category: ActivityCategory?                                   = nil,
+        fetchActivityListUseCase:   FetchActivityListUseCase,
+        fetchBannerListUseCase:     FetchBannerListUseCase,
+        fetchActivityDetailUseCase: FetchActivityDetailUseCase,
+        toggleActivityKeepUseCase:  ToggleActivityKeepUseCase
     ) {
-        self.country = country
-        self.category = category
+        self.country                    = country
+        self.category                   = category
         self.fetchActivityListUseCase   = fetchActivityListUseCase
         self.fetchBannerListUseCase     = fetchBannerListUseCase
         self.fetchActivityDetailUseCase = fetchActivityDetailUseCase
-        self.activityRepository         = activityRepository
+        self.toggleActivityKeepUseCase  = toggleActivityKeepUseCase
         bind()
     }
 
@@ -137,8 +137,8 @@ final class ActivityListViewModel {
         keepToggleTrigger
             .flatMapLatest { [weak self] activityId, keepStatus -> Observable<(String, Bool)> in
                 guard let self else { return .empty() }
-                return self.activityRepository
-                    .toggleKeep(activityId: activityId, keepStatus: keepStatus)
+                return self.toggleActivityKeepUseCase
+                    .execute(activityId: activityId, keepStatus: keepStatus)
                     .map { (activityId, $0) }
                     .asObservable()
                     .catch { [weak self] error in

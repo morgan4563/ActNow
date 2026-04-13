@@ -41,7 +41,7 @@ final class OrderViewModel {
     private let disposeBag = DisposeBag()
     private let createOrderUseCase:     CreateOrderUseCase
     private let validatePaymentUseCase: ValidatePaymentUseCase
-    private let userRepository:         UserRepository
+    private let fetchMyProfileUseCase:  FetchMyProfileUseCase
 
     // MARK: - Init
 
@@ -49,16 +49,16 @@ final class OrderViewModel {
         activity:     ActivityDetail,
         selectedDate: String,
         selectedTime: String,
-        createOrderUseCase:     CreateOrderUseCase     = DefaultCreateOrderUseCase(),
-        validatePaymentUseCase: ValidatePaymentUseCase = DefaultValidatePaymentUseCase(),
-        userRepository:         UserRepository         = DefaultUserRepository()
+        createOrderUseCase:     CreateOrderUseCase,
+        validatePaymentUseCase: ValidatePaymentUseCase,
+        fetchMyProfileUseCase:  FetchMyProfileUseCase
     ) {
         self.activity               = activity
         self.selectedDate           = selectedDate
         self.selectedTime           = selectedTime
         self.createOrderUseCase     = createOrderUseCase
         self.validatePaymentUseCase = validatePaymentUseCase
-        self.userRepository         = userRepository
+        self.fetchMyProfileUseCase  = fetchMyProfileUseCase
     }
 
     // MARK: - Intent (인원 조절)
@@ -88,7 +88,7 @@ final class OrderViewModel {
                 participantCount:    participantCount,
                 totalPrice:          totalPrice
             ),
-            userRepository.fetchMyProfile()
+            fetchMyProfileUseCase.execute()
         )
         .observe(on: MainScheduler.instance)
         .subscribe(

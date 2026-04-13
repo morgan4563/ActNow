@@ -34,8 +34,15 @@ final class DefaultPostRepository: PostRepository {
 
     // MARK: - POST /v1/posts
 
-    func create(body: PostCreateRequestDTO) -> Single<PostDetail> {
-        apiClient.request(PostRouter.create(body: body), type: PostResponseDTO.self)
+    func create(
+        country: String, category: String, title: String, content: String,
+        activityId: String?, latitude: Double, longitude: Double, files: [String]?
+    ) -> Single<PostDetail> {
+        let body = PostCreateRequestDTO(
+            country: country, category: category, title: title, content: content,
+            activity_id: activityId, latitude: latitude, longitude: longitude, files: files
+        )
+        return apiClient.request(PostRouter.create(body: body), type: PostResponseDTO.self)
             .map { $0.toDomain() }
     }
 
@@ -73,8 +80,16 @@ final class DefaultPostRepository: PostRepository {
 
     // MARK: - PUT /v1/posts/{post_id}
 
-    func update(postId: String, body: PostUpdateRequestDTO) -> Single<PostDetail> {
-        apiClient.request(PostRouter.update(postId: postId, body: body), type: PostResponseDTO.self)
+    func update(
+        postId: String,
+        country: String?, category: String?, title: String?, content: String?,
+        activityId: String?, latitude: Double?, longitude: Double?, files: [String]?
+    ) -> Single<PostDetail> {
+        let body = PostUpdateRequestDTO(
+            country: country, category: category, title: title, content: content,
+            activity_id: activityId, latitude: latitude, longitude: longitude, files: files
+        )
+        return apiClient.request(PostRouter.update(postId: postId, body: body), type: PostResponseDTO.self)
             .map { $0.toDomain() }
     }
 

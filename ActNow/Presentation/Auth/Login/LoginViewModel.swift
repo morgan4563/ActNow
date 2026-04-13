@@ -39,7 +39,7 @@ final class LoginViewModel {
 
     // MARK: - Init
 
-    init(userRepository: UserRepository, onLoginSuccess: @escaping () -> Void) {
+    init(userRepository: UserRepository = DefaultUserRepository(), onLoginSuccess: @escaping () -> Void) {
         self.userRepository = userRepository
         self.onLoginSuccess = onLoginSuccess
         bind()

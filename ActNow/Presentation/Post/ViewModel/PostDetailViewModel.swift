@@ -50,25 +50,28 @@ final class PostDetailViewModel {
     private let createCommentUseCase:   CreateCommentUseCase
     private let updateCommentUseCase:   UpdateCommentUseCase
     private let deleteCommentUseCase:   DeleteCommentUseCase
-    private let userRepository:         UserRepository
-    private let postRepository:         PostRepository
+    private let fetchMyProfileUseCase:  FetchMyProfileUseCase
+    private let togglePostLikeUseCase:  TogglePostLikeUseCase
+    private let deletePostUseCase:      DeletePostUseCase
 
     init(
         postId: String,
-        fetchPostDetailUseCase: FetchPostDetailUseCase = DefaultFetchPostDetailUseCase(),
-        createCommentUseCase:   CreateCommentUseCase   = DefaultCreateCommentUseCase(),
-        updateCommentUseCase:   UpdateCommentUseCase   = DefaultUpdateCommentUseCase(),
-        deleteCommentUseCase:   DeleteCommentUseCase   = DefaultDeleteCommentUseCase(),
-        userRepository:         UserRepository         = DefaultUserRepository(),
-        postRepository:         PostRepository         = DefaultPostRepository()
+        fetchPostDetailUseCase: FetchPostDetailUseCase,
+        createCommentUseCase:   CreateCommentUseCase,
+        updateCommentUseCase:   UpdateCommentUseCase,
+        deleteCommentUseCase:   DeleteCommentUseCase,
+        fetchMyProfileUseCase:  FetchMyProfileUseCase,
+        togglePostLikeUseCase:  TogglePostLikeUseCase,
+        deletePostUseCase:      DeletePostUseCase
     ) {
         self.postId                 = postId
         self.fetchPostDetailUseCase = fetchPostDetailUseCase
         self.createCommentUseCase   = createCommentUseCase
         self.updateCommentUseCase   = updateCommentUseCase
         self.deleteCommentUseCase   = deleteCommentUseCase
-        self.userRepository         = userRepository
-        self.postRepository         = postRepository
+        self.fetchMyProfileUseCase  = fetchMyProfileUseCase
+        self.togglePostLikeUseCase  = togglePostLikeUseCase
+        self.deletePostUseCase      = deletePostUseCase
         bind()
     }
 
@@ -130,7 +133,7 @@ final class PostDetailViewModel {
     // MARK: - Private
 
     private func fetchCurrentUser() {
-        userRepository.fetchMyProfile()
+        fetchMyProfileUseCase.execute()
             .observe(on: MainScheduler.instance)
             .subscribe(
                 onSuccess: { [weak self] user in self?.currentUserId = user.id },
@@ -220,8 +223,8 @@ final class PostDetailViewModel {
         likeToggleTrigger
             .flatMapLatest { [weak self] postId, likeStatus -> Observable<(String, Bool)> in
                 guard let self else { return .empty() }
-                return self.postRepository
-                    .toggleLike(postId: postId, likeStatus: likeStatus)
+                return self.togglePostLikeUseCase
+                    .execute(postId: postId, likeStatus: likeStatus)
                     .map { (postId, $0) }
                     .asObservable()
                     .catch { [weak self] error in
@@ -276,7 +279,7 @@ final class PostDetailViewModel {
             .do(onNext: { [weak self] in self?.isDeleting = true })
             .flatMapLatest { [weak self] _ -> Observable<Void> in
                 guard let self else { return .empty() }
-                return self.postRepository.delete(postId: self.postId)
+                return self.deletePostUseCase.execute(postId: self.postId)
                     .asObservable()
                     .catch { [weak self] error in
                         self?.errorMessage = error.localizedDescription

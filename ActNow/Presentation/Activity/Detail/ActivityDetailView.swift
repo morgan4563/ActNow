@@ -14,9 +14,8 @@ struct ActivityDetailView: View {
     @Environment(\.dismiss) private var dismiss
 
     let viewModel: ActivityDetailViewModel
+    var onOpenChat: ((_ roomId: String, _ opponentId: String, _ opponentNick: String, _ opponentProfileImage: String?) -> Void)? = nil
     @State private var currentPage: Int = 0
-    @State private var showChatRoom: Bool = false
-    @State private var chatRoomViewModel: ChatRoomViewModel?
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -34,26 +33,10 @@ struct ActivityDetailView: View {
         .onAppear {
             viewModel.onAppear()
         }
-        .onChange(of: viewModel.chatDestination?.roomId) { _, newValue in
+        .onChange(of: viewModel.chatDestination?.roomId) { _, _ in
             if let dest = viewModel.chatDestination {
-                chatRoomViewModel = ChatRoomViewModel(
-                    roomId: dest.roomId,
-                    opponentId: dest.opponentId,
-                    opponentNick: dest.opponentNick,
-                    opponentProfileImage: dest.opponentProfileImage
-                )
-                showChatRoom = true
-            }
-        }
-        .onChange(of: showChatRoom) { _, newValue in
-            if !newValue {
+                onOpenChat?(dest.roomId, dest.opponentId, dest.opponentNick, dest.opponentProfileImage)
                 viewModel.chatDestination = nil
-                chatRoomViewModel = nil
-            }
-        }
-        .navigationDestination(isPresented: $showChatRoom) {
-            if let vm = chatRoomViewModel {
-                ChatRoomView(viewModel: vm)
             }
         }
     }

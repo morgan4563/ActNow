@@ -41,27 +41,27 @@ final class ActivityDetailViewModel {
     private let fetchTrigger = PublishSubject<Void>()
     private let keepTrigger  = PublishSubject<Void>()
 
-    private let activityId: String
-    private let fetchDetailUseCase: FetchActivityDetailUseCase
-    private let activityRepository: ActivityRepository
-    private let chatRepository: ChatRepository
-    private let reviewRepository: ReviewRepository
+    private let activityId:              String
+    private let fetchDetailUseCase:      FetchActivityDetailUseCase
+    private let toggleActivityKeepUseCase: ToggleActivityKeepUseCase
+    private let createChatRoomUseCase:   CreateChatRoomUseCase
+    private let fetchReviewRatingsUseCase: FetchReviewRatingsUseCase
     private let disposeBag = DisposeBag()
 
     // MARK: - Init
 
     init(
-        activityId: String,
-        fetchDetailUseCase: FetchActivityDetailUseCase = DefaultFetchActivityDetailUseCase(),
-        activityRepository: ActivityRepository = DefaultActivityRepository(),
-        chatRepository: ChatRepository = DefaultChatRepository(),
-        reviewRepository: ReviewRepository = DefaultReviewRepository()
+        activityId:                String,
+        fetchDetailUseCase:        FetchActivityDetailUseCase,
+        toggleActivityKeepUseCase: ToggleActivityKeepUseCase,
+        createChatRoomUseCase:     CreateChatRoomUseCase,
+        fetchReviewRatingsUseCase: FetchReviewRatingsUseCase
     ) {
-        self.activityId = activityId
-        self.fetchDetailUseCase = fetchDetailUseCase
-        self.activityRepository = activityRepository
-        self.chatRepository = chatRepository
-        self.reviewRepository = reviewRepository
+        self.activityId              = activityId
+        self.fetchDetailUseCase      = fetchDetailUseCase
+        self.toggleActivityKeepUseCase = toggleActivityKeepUseCase
+        self.createChatRoomUseCase   = createChatRoomUseCase
+        self.fetchReviewRatingsUseCase = fetchReviewRatingsUseCase
         bind()
     }
 
@@ -91,7 +91,7 @@ final class ActivityDetailViewModel {
     /// 채팅방 생성(조회) — 액티비티 생성자와 1:1 채팅
     func openChat() {
         guard let creator = activity?.creator else { return }
-        chatRepository.createRoom(opponentId: creator.id)
+        createChatRoomUseCase.execute(opponentId: creator.id)
             .observe(on: MainScheduler.instance)
             .subscribe(
                 onSuccess: { [weak self] room in
@@ -134,7 +134,7 @@ final class ActivityDetailViewModel {
     // MARK: - Private Helpers
 
     private func fetchRatings() {
-        reviewRepository.fetchRatings(activityId: activityId)
+        fetchReviewRatingsUseCase.execute(activityId: activityId)
             .observe(on: MainScheduler.instance)
             .subscribe(
                 onSuccess: { [weak self] ratings in
@@ -197,8 +197,8 @@ final class ActivityDetailViewModel {
         keepTrigger
             .flatMapLatest { [weak self] _ -> Observable<Bool> in
                 guard let self else { return .empty() }
-                return self.activityRepository
-                    .toggleKeep(activityId: self.activityId, keepStatus: self.isKeep)
+                return self.toggleActivityKeepUseCase
+                    .execute(activityId: self.activityId, keepStatus: self.isKeep)
                     .asObservable()
                     .catch { [weak self] error in
                         // API 실패 시 되돌리기

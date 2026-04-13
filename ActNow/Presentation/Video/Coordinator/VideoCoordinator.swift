@@ -11,7 +11,11 @@ import Observation
 @Observable
 final class VideoCoordinator {
     var path = NavigationPath()
-    let videoShortsViewModel = VideoShortsViewModel()
+    let videoShortsViewModel: VideoShortsViewModel
+
+    init() {
+        videoShortsViewModel = AppDIContainer.shared.makeVideoShortsViewModel()
+    }
 }
 
 // MARK: - CoordinatorView

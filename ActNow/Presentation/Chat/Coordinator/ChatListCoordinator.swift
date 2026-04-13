@@ -20,7 +20,11 @@ enum ChatListDestination: Hashable {
 final class ChatListCoordinator {
 
     var path = NavigationPath()
-    let chatListViewModel = ChatListViewModel()
+    let chatListViewModel: ChatListViewModel
+
+    init() {
+        chatListViewModel = AppDIContainer.shared.makeChatListViewModel()
+    }
 
     func pushChatRoom(roomId: String, opponentId: String, opponentNick: String, opponentProfileImage: String?) {
         path.append(ChatListDestination.chatRoom(
@@ -50,10 +54,10 @@ struct ChatListCoordinatorView: View {
                     switch destination {
                     case .chatRoom(let roomId, let opponentId, let opponentNick, let opponentProfileImage):
                         ChatRoomView(
-                            viewModel: ChatRoomViewModel(
-                                roomId: roomId,
-                                opponentId: opponentId,
-                                opponentNick: opponentNick,
+                            viewModel: AppDIContainer.shared.makeChatRoomViewModel(
+                                roomId:               roomId,
+                                opponentId:           opponentId,
+                                opponentNick:         opponentNick,
                                 opponentProfileImage: opponentProfileImage
                             )
                         )

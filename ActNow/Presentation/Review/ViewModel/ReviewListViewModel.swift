@@ -23,22 +23,25 @@ final class ReviewListViewModel {
 
     // MARK: - Private
 
-    private let fetchTrigger = PublishSubject<Void>()
+    private let fetchTrigger    = PublishSubject<Void>()
     private let loadMoreTrigger = PublishSubject<Void>()
     private var nextCursor: String? = nil
-    private var isLastPage: Bool = false
+    private var isLastPage: Bool    = false
 
-    private let reviewRepository: ReviewRepository
+    private let fetchReviewListUseCase:    FetchReviewListUseCase
+    private let fetchReviewRatingsUseCase: FetchReviewRatingsUseCase
     private let disposeBag = DisposeBag()
 
     // MARK: - Init
 
     init(
         activityId: String,
-        reviewRepository: ReviewRepository = DefaultReviewRepository()
+        fetchReviewListUseCase:    FetchReviewListUseCase,
+        fetchReviewRatingsUseCase: FetchReviewRatingsUseCase
     ) {
-        self.activityId = activityId
-        self.reviewRepository = reviewRepository
+        self.activityId                = activityId
+        self.fetchReviewListUseCase    = fetchReviewListUseCase
+        self.fetchReviewRatingsUseCase = fetchReviewRatingsUseCase
         bind()
     }
 
@@ -65,11 +68,11 @@ final class ReviewListViewModel {
             .do(onNext: { [weak self] in self?.isLoading = true })
             .flatMapLatest { [weak self] _ -> Observable<([ReviewRating], ReviewSummaryList)> in
                 guard let self else { return .empty() }
-                let ratingsObs = self.reviewRepository
-                    .fetchRatings(activityId: self.activityId)
+                let ratingsObs = self.fetchReviewRatingsUseCase
+                    .execute(activityId: self.activityId)
                     .asObservable()
-                let listObs = self.reviewRepository
-                    .fetchList(activityId: self.activityId, next: nil, limit: 20)
+                let listObs = self.fetchReviewListUseCase
+                    .execute(activityId: self.activityId, next: nil, limit: 20)
                     .asObservable()
                 return Observable.zip(ratingsObs, listObs)
                     .catch { [weak self] error in
@@ -80,16 +83,16 @@ final class ReviewListViewModel {
             .observe(on: MainScheduler.instance)
             .subscribe(onNext: { [weak self] ratings, list in
                 guard let self else { return }
-                self.isLoading = false
-                self.ratings = ratings
-                self.reviews = list.data
-                self.nextCursor = list.nextCursor == "0" ? nil : list.nextCursor
-                self.isLastPage = list.nextCursor == "0"
+                self.isLoading     = false
+                self.ratings       = ratings
+                self.reviews       = list.data
+                self.nextCursor    = list.nextCursor == "0" ? nil : list.nextCursor
+                self.isLastPage    = list.nextCursor == "0"
 
                 let total = ratings.reduce(0) { $0 + $1.count }
-                let sum = ratings.reduce(0) { $0 + $1.rating * $1.count }
+                let sum   = ratings.reduce(0) { $0 + $1.rating * $1.count }
                 self.totalReviewCount = total
-                self.averageRating = total > 0 ? Double(sum) / Double(total) : 0
+                self.averageRating    = total > 0 ? Double(sum) / Double(total) : 0
             })
             .disposed(by: disposeBag)
 
@@ -98,8 +101,8 @@ final class ReviewListViewModel {
             .do(onNext: { [weak self] in self?.isLoading = true })
             .flatMapLatest { [weak self] _ -> Observable<ReviewSummaryList> in
                 guard let self, let cursor = self.nextCursor else { return .empty() }
-                return self.reviewRepository
-                    .fetchList(activityId: self.activityId, next: cursor, limit: 20)
+                return self.fetchReviewListUseCase
+                    .execute(activityId: self.activityId, next: cursor, limit: 20)
                     .asObservable()
                     .catch { [weak self] error in
                         self?.errorMessage = error.localizedDescription
@@ -109,7 +112,7 @@ final class ReviewListViewModel {
             .observe(on: MainScheduler.instance)
             .subscribe(onNext: { [weak self] list in
                 guard let self else { return }
-                self.isLoading = false
+                self.isLoading  = false
                 self.reviews.append(contentsOf: list.data)
                 self.nextCursor = list.nextCursor == "0" ? nil : list.nextCursor
                 self.isLastPage = list.nextCursor == "0"

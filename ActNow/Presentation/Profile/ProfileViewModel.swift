@@ -16,6 +16,9 @@ final class ProfileViewModel {
     private(set) var reviewRatings: [String: Int] = [:]   // reviewId → rating
     private(set) var isLoading                  = false
     private(set) var isImageUploading           = false
+    private(set) var isNickSaving               = false
+    private(set) var isEditingNick              = false
+    var nickInput                               = ""
     var searchText                              = ""
     var errorMessage: String?
 
@@ -55,29 +58,69 @@ final class ProfileViewModel {
     private let fetchTrigger    = PublishSubject<Void>()
     private let disposeBag      = DisposeBag()
 
-    private let userRepository:              UserRepository
-    private let orderRepository:             OrderRepository
-    private let reviewRepository:            ReviewRepository
-    private let uploadProfileImageUseCase:   UploadProfileImageUseCase
+    private let fetchMyProfileUseCase:     FetchMyProfileUseCase
+    private let fetchOrderListUseCase:     FetchOrderListUseCase
+    private let fetchReviewDetailUseCase:  FetchReviewDetailUseCase
+    private let uploadProfileImageUseCase: UploadProfileImageUseCase
+    private let updateNicknameUseCase:     UpdateNicknameUseCase
 
     // MARK: - Init
 
     init(
-        userRepository:            UserRepository            = DefaultUserRepository(),
-        orderRepository:           OrderRepository           = DefaultOrderRepository(),
-        reviewRepository:          ReviewRepository          = DefaultReviewRepository(),
-        uploadProfileImageUseCase: UploadProfileImageUseCase = DefaultUploadProfileImageUseCase()
+        fetchMyProfileUseCase:     FetchMyProfileUseCase,
+        fetchOrderListUseCase:     FetchOrderListUseCase,
+        fetchReviewDetailUseCase:  FetchReviewDetailUseCase,
+        uploadProfileImageUseCase: UploadProfileImageUseCase,
+        updateNicknameUseCase:     UpdateNicknameUseCase
     ) {
-        self.userRepository            = userRepository
-        self.orderRepository           = orderRepository
-        self.reviewRepository          = reviewRepository
+        self.fetchMyProfileUseCase     = fetchMyProfileUseCase
+        self.fetchOrderListUseCase     = fetchOrderListUseCase
+        self.fetchReviewDetailUseCase  = fetchReviewDetailUseCase
         self.uploadProfileImageUseCase = uploadProfileImageUseCase
+        self.updateNicknameUseCase     = updateNicknameUseCase
         bind()
     }
 
     // MARK: - Intent
 
     func onAppear() { fetchTrigger.onNext(()) }
+
+    func startEditingNick() {
+        nickInput = user?.nick ?? ""
+        isEditingNick = true
+    }
+
+    func cancelEditingNick() {
+        isEditingNick = false
+        nickInput = ""
+    }
+
+    func saveNick() {
+        let trimmed = nickInput.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return }
+        guard trimmed != user?.nick else {
+            isEditingNick = false
+            return
+        }
+        isNickSaving = true
+        updateNicknameUseCase.execute(nick: trimmed)
+            .observe(on: MainScheduler.instance)
+            .subscribe(
+                onSuccess: { [weak self] updatedUser in
+                    guard let self else { return }
+                    user          = updatedUser
+                    isNickSaving  = false
+                    isEditingNick = false
+                    nickInput     = ""
+                },
+                onFailure: { [weak self] error in
+                    guard let self else { return }
+                    isNickSaving  = false
+                    errorMessage  = error.localizedDescription
+                }
+            )
+            .disposed(by: disposeBag)
+    }
 
     func uploadImage(_ data: Data) {
         isImageUploading = true
@@ -109,8 +152,8 @@ final class ProfileViewModel {
             .flatMapLatest { [weak self] _ -> Observable<(User, [Order])> in
                 guard let self else { return .empty() }
                 return Observable.zip(
-                    self.userRepository.fetchMyProfile().asObservable(),
-                    self.orderRepository.fetchList().asObservable()
+                    self.fetchMyProfileUseCase.execute().asObservable(),
+                    self.fetchOrderListUseCase.execute().asObservable()
                 )
                 .catch { [weak self] error in
                     self?.errorMessage = error.localizedDescription
@@ -132,8 +175,8 @@ final class ProfileViewModel {
     private func fetchReviewRatings(for orders: [Order]) {
         let requests: [Observable<(String, Int)>] = orders.compactMap { order in
             guard let reviewId = order.review?.reviewId else { return nil }
-            return reviewRepository
-                .fetchDetail(activityId: order.activity.id, reviewId: reviewId)
+            return fetchReviewDetailUseCase
+                .execute(activityId: order.activity.id, reviewId: reviewId)
                 .map { (reviewId, $0.rating) }
                 .asObservable()
                 .catch { _ in .empty() }

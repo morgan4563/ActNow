@@ -161,9 +161,25 @@ private extension ProfileView {
             // 닉네임 (정중앙) — top 20pt
             HStack {
                 Spacer()
-                Text(viewModel.user?.nick ?? "")
+                if viewModel.isEditingNick {
+                    TextField("닉네임", text: Binding(
+                        get: { viewModel.nickInput },
+                        set: { viewModel.nickInput = $0 }
+                    ))
                     .font(.pretendard(.bold, size: 20))
                     .foregroundStyle(Color.gray90)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.gray15, in: RoundedRectangle(cornerRadius: 8))
+                    .frame(maxWidth: 200)
+                    .submitLabel(.done)
+                    .onSubmit { viewModel.saveNick() }
+                } else {
+                    Text(viewModel.user?.nick ?? "")
+                        .font(.pretendard(.bold, size: 20))
+                        .foregroundStyle(Color.gray90)
+                }
                 Spacer()
             }
             .padding(.top, 20)
@@ -228,17 +244,31 @@ private extension ProfileView {
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.lightSeafoam, lineWidth: 1))
         .overlay(alignment: .topTrailing) {
-            // 수정 버튼
             Button {
-                // TODO: - 프로필 수정 화면 이동
+                if viewModel.isEditingNick {
+                    viewModel.saveNick()
+                } else {
+                    viewModel.startEditingNick()
+                }
             } label: {
-                Text("수정")
-                    .font(.pretendard(.semiBold, size: 12))
-                    .foregroundStyle(Color.lightSeafoam)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 6)
-                    .overlay(Capsule().strokeBorder(Color.lightSeafoam, lineWidth: 1))
+                Group {
+                    if viewModel.isNickSaving {
+                        ProgressView()
+                            .tint(Color.deepSeafoam)
+                            .frame(width: 14, height: 14)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 6)
+                    } else {
+                        Text(viewModel.isEditingNick ? "완료" : "수정")
+                            .font(.pretendard(.semiBold, size: 12))
+                            .foregroundStyle(Color.deepSeafoam)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 6)
+                    }
+                }
+                .overlay(Capsule().strokeBorder(Color.deepSeafoam, lineWidth: 1))
             }
+            .disabled(viewModel.isNickSaving)
             .padding(.top, 8)
             .padding(.trailing, 8)
         }

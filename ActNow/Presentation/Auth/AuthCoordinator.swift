@@ -26,13 +26,8 @@ final class AuthCoordinator {
     let signUpViewModel: SignUpViewModel
 
     init(onLoginSuccess: @escaping () -> Void) {
-        loginViewModel = LoginViewModel(
-            userRepository: DefaultUserRepository(),
-            onLoginSuccess: onLoginSuccess
-        )
-        signUpViewModel = SignUpViewModel(
-            onSignUpSuccess: {}
-        )
+        loginViewModel  = LoginViewModel(onLoginSuccess: onLoginSuccess)
+        signUpViewModel = SignUpViewModel(onSignUpSuccess: {})
     }
 
     func pushSignUp() {

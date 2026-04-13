@@ -29,20 +29,20 @@ final class HomeViewModel {
     private let likeToggleTrigger    = PublishSubject<(String, Bool)>()
 
     private let fetchNewActivityListUseCase: FetchNewActivityListUseCase
-    private let fetchPostListUseCase: FetchPostListUseCase
-    private let postRepository: PostRepository
+    private let fetchPostListUseCase:        FetchPostListUseCase
+    private let togglePostLikeUseCase:       TogglePostLikeUseCase
     private let disposeBag = DisposeBag()
 
     // MARK: - Init
 
     init(
-        fetchNewActivityListUseCase: FetchNewActivityListUseCase = DefaultFetchNewActivityListUseCase(),
-        fetchPostListUseCase: FetchPostListUseCase = DefaultFetchPostListUseCase(),
-        postRepository: PostRepository = DefaultPostRepository()
+        fetchNewActivityListUseCase: FetchNewActivityListUseCase,
+        fetchPostListUseCase:        FetchPostListUseCase,
+        togglePostLikeUseCase:       TogglePostLikeUseCase
     ) {
         self.fetchNewActivityListUseCase = fetchNewActivityListUseCase
-        self.fetchPostListUseCase = fetchPostListUseCase
-        self.postRepository = postRepository
+        self.fetchPostListUseCase        = fetchPostListUseCase
+        self.togglePostLikeUseCase       = togglePostLikeUseCase
         bind()
     }
 
@@ -98,9 +98,12 @@ final class HomeViewModel {
                 guard let self else { return .empty() }
                 return self.fetchPostListUseCase
                     .execute(
-                        country: self.selectedCountry.rawValue,
-                        category: self.selectedCategory?.rawValue,
-                        orderBy: PostSortType.createdAt.orderBy
+                        country:     self.selectedCountry.rawValue,
+                        category:    self.selectedCategory?.rawValue,
+                        orderBy:     PostSortType.createdAt.orderBy,
+                        limit:       nil,
+                        next:        nil,
+                        maxDistance: nil
                     )
                     .asObservable()
                     .catch { _ in .empty() }
@@ -113,8 +116,8 @@ final class HomeViewModel {
         likeToggleTrigger
             .flatMapLatest { [weak self] postId, likeStatus -> Observable<(String, Bool)> in
                 guard let self else { return .empty() }
-                return self.postRepository
-                    .toggleLike(postId: postId, likeStatus: likeStatus)
+                return self.togglePostLikeUseCase
+                    .execute(postId: postId, likeStatus: likeStatus)
                     .map { (postId, $0) }
                     .asObservable()
                     .catch { [weak self] error in
