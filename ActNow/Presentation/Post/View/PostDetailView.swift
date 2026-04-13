@@ -14,6 +14,8 @@ struct PostDetailView: View {
     var onPop: (() -> Void)? = nil
     /// 수정 화면 이동 (postId)
     var onEditPost: ((String) -> Void)? = nil
+    /// 연결된 액티비티 탭 (activityId)
+    var onActivityTapped: ((String) -> Void)? = nil
 
     @State private var imageIndex: Int = 0
     @State private var showDeleteAlert = false
@@ -256,7 +258,7 @@ private extension PostDetailView {
                 .font(.pretendard(.bold, size: 14))
                 .foregroundStyle(Color.gray90)
 
-            NavigationLink(value: HomeDestination.activityDetail(activity.id)) {
+            Button { onActivityTapped?(activity.id) } label: {
                 HStack(spacing: 12) {
 
                     if let thumbnailUrl = activity.thumbnails.first {

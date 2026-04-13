@@ -154,34 +154,58 @@ struct HomeCoordinatorView: View {
                                     opponentNick:         opponentNick,
                                     opponentProfileImage: opponentProfileImage
                                 ))
+                            },
+                            onReviewTapped: { coordinator.path.append(HomeDestination.reviewList($0)) },
+                            onOrderTapped: { actId, date, time in
+                                coordinator.path.append(HomeDestination.orderConfirm(actId, date, time))
                             }
                         )
                     case .activityList(let country, let category):
-                        ActivityListView(viewModel: coordinator.activityListViewModel(for: country, category: category))
+                        ActivityListView(
+                            viewModel: coordinator.activityListViewModel(for: country, category: category),
+                            onActivityTapped: { coordinator.path.append(HomeDestination.activityDetail($0)) },
+                            onBannerTapped: { coordinator.pushEventWebView(urlPath: $0) }
+                        )
                     case .search:
-                        SearchView(viewModel: coordinator.searchViewModel)
+                        SearchView(
+                            viewModel: coordinator.searchViewModel,
+                            onActivityTapped: { coordinator.path.append(HomeDestination.activityDetail($0)) },
+                            onPostTapped: { coordinator.pushPostDetail(postId: $0) }
+                        )
                     case .postDetail(let postId):
                         PostDetailView(
                             viewModel: coordinator.postDetailViewModel(for: postId),
                             onPop: { coordinator.pop() },
-                            onEditPost: { coordinator.pushPostEdit(postId: $0) }
+                            onEditPost: { coordinator.pushPostEdit(postId: $0) },
+                            onActivityTapped: { coordinator.path.append(HomeDestination.activityDetail($0)) }
                         )
                     case .postList:
-                        PostListView(viewModel: coordinator.postListViewModel)
+                        PostListView(
+                            viewModel: coordinator.postListViewModel,
+                            onPostTapped: { coordinator.pushPostDetail(postId: $0) },
+                            onWritePost:  { coordinator.pushPostWrite() }
+                        )
                     case .postWrite:
-                        PostWriteView(viewModel: AppDIContainer.shared.makePostWriteViewModel())
+                        PostWriteView(
+                            viewModel: AppDIContainer.shared.makePostWriteViewModel(),
+                            onPop: { coordinator.pop() }
+                        )
                     case .postEdit(let postId):
                         PostWriteView(
                             viewModel: coordinator.postDetailViewModel(for: postId).post
                                 .map { AppDIContainer.shared.makePostEditViewModel(post: $0) }
-                                ?? AppDIContainer.shared.makePostWriteViewModel()
+                                ?? AppDIContainer.shared.makePostWriteViewModel(),
+                            onPop: { coordinator.pop() }
                         )
                     case .orderConfirm(let activityId, let date, let time):
-                        OrderConfirmView(viewModel: coordinator.orderViewModel(
-                            activityId:   activityId,
-                            selectedDate: date,
-                            selectedTime: time
-                        ))
+                        OrderConfirmView(
+                            viewModel: coordinator.orderViewModel(
+                                activityId:   activityId,
+                                selectedDate: date,
+                                selectedTime: time
+                            ),
+                            onGoHome: { coordinator.popToRoot() }
+                        )
                     case .eventWebView(let urlPath):
                         EventWebView(urlPath: urlPath)
                     case .reviewList(let activityId):

@@ -15,6 +15,8 @@ struct ActivityDetailView: View {
 
     let viewModel: ActivityDetailViewModel
     var onOpenChat: ((_ roomId: String, _ opponentId: String, _ opponentNick: String, _ opponentProfileImage: String?) -> Void)? = nil
+    var onReviewTapped: ((_ activityId: String) -> Void)? = nil
+    var onOrderTapped: ((_ activityId: String, _ date: String, _ time: String) -> Void)? = nil
     @State private var currentPage: Int = 0
 
     var body: some View {
@@ -163,7 +165,9 @@ private extension ActivityDetailView {
                     }
 
                     if viewModel.totalReviewCount >= 0 {
-                        NavigationLink(value: HomeDestination.reviewList(viewModel.activityIdForReview)) {
+                        Button {
+                            onReviewTapped?(viewModel.activityIdForReview)
+                        } label: {
                             HStack(spacing: 4) {
                                 Image(.starFill)
                                     .resizable()
@@ -182,6 +186,7 @@ private extension ActivityDetailView {
                                     .foregroundStyle(Color.gray60)
                             }
                         }
+                        .buttonStyle(.plain)
                     }
 
                     Spacer()
@@ -670,13 +675,13 @@ private extension ActivityDetailView {
 
                 Spacer()
 
-                NavigationLink(
-                    value: HomeDestination.orderConfirm(
+                Button {
+                    onOrderTapped?(
                         activity.id,
                         viewModel.selectedDate ?? "",
                         viewModel.selectedTime ?? ""
                     )
-                ) {
+                } label: {
                     Text("결제하기")
                         .font(.pretendard(.bold, size: 20))
                         .foregroundStyle(Color.gray0)

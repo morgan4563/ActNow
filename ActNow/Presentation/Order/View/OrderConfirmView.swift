@@ -9,6 +9,7 @@ import Kingfisher
 struct OrderConfirmView: View {
 
     let viewModel: OrderViewModel
+    var onGoHome: (() -> Void)? = nil
 
 
     var body: some View {
@@ -47,7 +48,7 @@ struct OrderConfirmView: View {
             get: { viewModel.showResult },
             set: { _ in }
         )) {
-            PaymentResultView(viewModel: viewModel)
+            PaymentResultView(viewModel: viewModel, onGoHome: onGoHome)
         }
     }
 }

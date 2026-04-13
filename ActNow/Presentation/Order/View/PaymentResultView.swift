@@ -8,8 +8,7 @@ import SwiftUI
 struct PaymentResultView: View {
 
     let viewModel: OrderViewModel
-
-    @Environment(HomeCoordinator.self) private var coordinator
+    var onGoHome: (() -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -94,7 +93,7 @@ private extension PaymentResultView {
 
     var homeButton: some View {
         Button {
-            coordinator.popToRoot()
+            onGoHome?()
         } label: {
             Text("홈으로 돌아가기")
                 .font(.pretendard(.bold, size: 17))

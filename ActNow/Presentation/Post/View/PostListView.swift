@@ -8,8 +8,8 @@ import SwiftUI
 struct PostListView: View {
 
     let viewModel: PostListViewModel
-
-    @Environment(HomeCoordinator.self) private var coordinator
+    var onPostTapped: ((String) -> Void)? = nil   // postId
+    var onWritePost: (() -> Void)? = nil
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -27,7 +27,7 @@ struct PostListView: View {
                                 backgroundColor: Color.gray15
                             )
                             .contentShape(Rectangle())
-                            .onTapGesture { coordinator.pushPostDetail(postId: post.id) }
+                            .onTapGesture { onPostTapped?(post.id) }
                             .onAppear { viewModel.loadMoreIfNeeded(currentId: post.id) }
                         }
 
@@ -96,7 +96,7 @@ extension PostListView {
 private extension PostListView {
 
     var writeButton: some View {
-        Button { coordinator.pushPostWrite() } label: {
+        Button { onWritePost?() } label: {
             HStack(spacing: 6) {
                 Image(systemName: "pencil")
                     .font(.system(size: 15, weight: .semibold))

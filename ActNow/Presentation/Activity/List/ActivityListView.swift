@@ -7,8 +7,9 @@ import SwiftUI
 
 struct ActivityListView: View {
 
-    @Environment(HomeCoordinator.self) private var coordinator
     let viewModel: ActivityListViewModel
+    var onActivityTapped: ((String) -> Void)? = nil
+    var onBannerTapped: ((String) -> Void)? = nil   // urlPath
 
     var body: some View {
         ScrollView {
@@ -20,7 +21,7 @@ struct ActivityListView: View {
                 } else {
                     BannerCarouselView(banners: viewModel.banners) { banner in
                         if banner.payload.type == "WEBVIEW" {
-                            coordinator.pushEventWebView(urlPath: banner.payload.value)
+                            onBannerTapped?(banner.payload.value)
                         }
                     }
                 }
@@ -102,7 +103,9 @@ private extension ActivityListView {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 14) {
                 ForEach(viewModel.recommendedActivities) { activity in
-                    NavigationLink(value: HomeDestination.activityDetail(activity.id)) {
+                    Button {
+                        onActivityTapped?(activity.id)
+                    } label: {
                         ActivityRecommendedCardView(
                             activity: activity,
                             description: viewModel.activityDescriptions[activity.id],
@@ -150,7 +153,9 @@ private extension ActivityListView {
                 } else {
                     VStack(spacing: 0) {
                         ForEach(Array(viewModel.categoryActivities.enumerated()), id: \.element.id) { index, activity in
-                            NavigationLink(value: HomeDestination.activityDetail(activity.id)) {
+                            Button {
+                                onActivityTapped?(activity.id)
+                            } label: {
                                 ActivityListCardView(
                                     activity: activity,
                                     description: viewModel.activityDescriptions[activity.id],

@@ -8,7 +8,8 @@ import SwiftUI
 struct SearchView: View {
 
     let viewModel: SearchViewModel
-
+    var onActivityTapped: ((String) -> Void)? = nil
+    var onPostTapped: ((String) -> Void)? = nil
 
     var body: some View {
         ScrollView {
@@ -151,7 +152,7 @@ private extension SearchView {
         VStack(spacing: 10) {
             resultHeader(count: viewModel.activityResults.count, label: "액티비티")
             ForEach(viewModel.activityResults) { activity in
-                NavigationLink(value: HomeDestination.activityDetail(activity.id)) {
+                Button { onActivityTapped?(activity.id) } label: {
                     SearchActivityCardView(activity: activity)
                 }
                 .buttonStyle(.plain)
@@ -165,7 +166,7 @@ private extension SearchView {
         VStack(spacing: 10) {
             resultHeader(count: viewModel.postResults.count, label: "게시글")
             ForEach(viewModel.postResults) { post in
-                NavigationLink(value: HomeDestination.postDetail(post.id)) {
+                Button { onPostTapped?(post.id) } label: {
                     SearchPostCardView(post: post)
                 }
                 .buttonStyle(.plain)

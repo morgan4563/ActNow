@@ -12,6 +12,7 @@ struct NewActivitySectionView: View {
     let activities: [ActivitySummary]
     let filterKey: String          // 국가+카테고리 조합 — 변경 시 carousel 첫 카드로 리셋
     let onViewAll: () -> Void
+    var onActivityTapped: ((String) -> Void)? = nil
 
     @State private var currentId:  String?
     @State private var hasLoaded:  Bool = false  // 로딩 중 vs 실제 빈 결과 구분
@@ -85,7 +86,9 @@ private extension NewActivitySectionView {
                 ForEach(activities) { activity in
                     let isCenter = activity.id == currentId
 
-                    NavigationLink(value: HomeDestination.activityDetail(activity.id)) {
+                    Button {
+                        onActivityTapped?(activity.id)
+                    } label: {
                         ActivityCardView(
                             activity: activity,
                             size: isCenter ? centerSize : sideSize,

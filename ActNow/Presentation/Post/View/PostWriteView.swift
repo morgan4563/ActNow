@@ -9,8 +9,8 @@ import PhotosUI
 struct PostWriteView: View {
 
     @Bindable var viewModel: PostWriteViewModel
+    var onPop: (() -> Void)? = nil
 
-    @Environment(HomeCoordinator.self) private var coordinator
     @FocusState private var focusedField: Field?
 
     private enum Field { case title, content }
@@ -52,7 +52,7 @@ struct PostWriteView: View {
         .overlay { loadingOverlay }
         .onChange(of: viewModel.selectedItems) { viewModel.onPhotoPickerChanged() }
         .onChange(of: viewModel.isSuccess) { _, newValue in
-            if newValue { coordinator.pop() }
+            if newValue { onPop?() }
         }
         .onTapGesture { focusedField = nil }
     }

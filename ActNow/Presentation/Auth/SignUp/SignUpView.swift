@@ -44,7 +44,7 @@ struct SignUpView: View {
             set: { if !$0 { viewModel.signUpSuccessMessage = nil } }
         )) {
             Button("로그인하러 가기") {
-                viewModel.signUpSuccessMessage = nil
+                viewModel.reset()
                 authCoordinator.pop()
             }
         } message: {

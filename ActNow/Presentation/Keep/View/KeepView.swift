@@ -103,7 +103,9 @@ private extension KeepView {
     var activityList: some View {
         VStack(spacing: 0) {
             ForEach(Array(viewModel.keptActivities.enumerated()), id: \.element.id) { index, activity in
-                NavigationLink(value: KeepDestination.activityDetail(activity.id)) {
+                Button {
+                    coordinator.path.append(KeepDestination.activityDetail(activity.id))
+                } label: {
                     ActivityListCardView(
                         activity: activity,
                         onKeepTapped: { viewModel.toggleKeep(activityId: activity.id) }

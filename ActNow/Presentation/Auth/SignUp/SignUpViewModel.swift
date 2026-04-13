@@ -77,6 +77,19 @@ final class SignUpViewModel {
         emailValidationMessage = nil
     }
 
+    func reset() {
+        email = ""
+        password = ""
+        passwordConfirm = ""
+        nick = ""
+        phoneNum = ""
+        isPasswordVisible = false
+        isEmailValid = false
+        emailValidationMessage = nil
+        errorMessage = nil
+        signUpSuccessMessage = nil
+    }
+
     // MARK: - Bind
 
     private func bind() {

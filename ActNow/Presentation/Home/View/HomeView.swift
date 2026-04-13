@@ -45,7 +45,8 @@ struct HomeView: View {
                             country: viewModel.selectedCountry,
                             category: viewModel.selectedCategory
                         )
-                    }
+                    },
+                    onActivityTapped: { coordinator.path.append(HomeDestination.activityDetail($0)) }
                 )
                 .padding(.top, 16)
                 .padding(.bottom, 8)
